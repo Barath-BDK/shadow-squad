@@ -38,17 +38,8 @@ export function Board({ index }: { index: Index | null }) {
   const seasons = index ? ['live', ...Object.keys(index.backtest).sort().reverse()] : ['live']
 
   return (
-    <section id="board" className="relative px-5 py-24 md:px-8">
+    <section id="board" className="relative px-5 pb-24 md:px-8">
       <div className="mx-auto max-w-[1320px]">
-        <SectionHead n="01" kicker="The board · working system" title="Pick a club. Click a starter." />
-        <ol className="-mt-4 mb-8 grid gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-3">
-          {GUIDE.map(([t, d], i) => (
-            <li key={t} className="flex gap-4 bg-pitch/80 p-4 backdrop-blur-sm">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full border border-signal/60 font-mono text-[12px] text-signal">{i + 1}</span>
-              <span><b className="font-display text-[19px] font-bold uppercase tracking-wide text-chalk">{t}</b><span className="mt-1 block text-[13.5px] leading-snug text-chalk/75">{d}</span></span>
-            </li>
-          ))}
-        </ol>
         <div className="z-30 -mx-5 mb-6 md:sticky md:top-14 border-y border-line bg-pitch/80 px-5 py-3 backdrop-blur-md md:mx-0 md:rounded-sm md:border md:px-4">
           <div className="flex flex-wrap items-center gap-3">
             <Select label="Season" value={season} onChange={(v) => { setSeason(v); setSid(null) }} options={seasons.map((s) => [s, s === 'live' ? 'Now (live)' : `${seasonLabel(s)} backtest`])} />
@@ -121,10 +112,3 @@ export function SectionHead({ n, kicker, title, sub, takeaway }: { n: string; ki
     </div>
   )
 }
-
-// Three steps that tell a first-time visitor how to use the board.
-const GUIDE = [
-  ['Season', 'Now is the live board (data to July 2026). A past season replays that summer with models that never saw it, and shows who the club really signed.'],
-  ['Starter', 'Pick a club, then click a player on the pitch. In live mode a fuller circle means he is more likely to leave.'],
-  ['Read', 'Shadow list: ranked replacements and why. Compare: a candidate against the starter. Budget rebuild: a genetic algorithm picks a squad under a budget.'],
-]
