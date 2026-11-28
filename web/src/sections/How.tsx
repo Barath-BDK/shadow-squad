@@ -28,10 +28,10 @@ export function How({ m }: { m: Metrics | null }) {
         <ol ref={ref} className="grid gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-4">
           {steps.map(([t, d, k], i) => (
             <li key={t} className="reveal flex flex-col bg-pitch/85 p-6 backdrop-blur-sm">
-              <span className="font-mono text-[12px] text-signal">0{i + 1}</span>
+              <span className="font-mono text-[15px] text-signal">0{i + 1}</span>
               <h3 className="mt-6 font-display text-[54px] font-black uppercase leading-none text-chalk">{t}</h3>
-              <p className="mt-4 text-[15px] leading-relaxed text-chalk/80">{d}</p>
-              <p className="mt-auto border-t border-line pt-4 font-mono text-[11.5px] leading-relaxed text-mute">{k}</p>
+              <p className="mt-4 text-[16px] leading-relaxed text-chalk/80">{d}</p>
+              <p className="mt-auto border-t border-line pt-4 font-mono text-[14px] leading-relaxed text-mute">{k}</p>
             </li>
           ))}
         </ol>

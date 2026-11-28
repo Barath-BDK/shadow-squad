@@ -22,15 +22,15 @@ export function Nav({ page }: { page: Page }) {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-pitch/70 backdrop-blur-md">
       <nav className="mx-auto flex h-14 max-w-[1320px] items-center gap-8 px-5 md:px-8" aria-label="Main">
-        <TabLink to="home" className="group flex items-center gap-2 font-mono text-[13px] font-medium tracking-tight text-chalk" aria-label="Shadow Squad board">
+        <TabLink to="home" className="group flex items-center gap-2 font-mono text-[15px] font-medium tracking-tight text-chalk" aria-label="Shadow Squad board">
           <Ball size={19} fill="#030806" ink="#3cf08f" className="transition-transform duration-700 ease-out group-hover:rotate-[360deg]" />
           shadow<span className="text-signal">squad</span>
         </TabLink>
-        <div className="ml-auto hidden items-center gap-7 font-mono text-[12.5px] md:flex">
+        <div className="ml-auto hidden items-center gap-7 font-mono text-[15px] md:flex">
           <TabLink to="home" aria-current={page === 'home' ? 'page' : undefined} className={tabCls(page === 'home')}>Board</TabLink>
           {PAGES.map((p) => <TabLink key={p.id} to={p.id} aria-current={page === p.id ? 'page' : undefined} className={tabCls(page === p.id)}>{p.label}</TabLink>)}
         </div>
-        <BoardLink className="ml-auto rounded-sm border border-signal/50 px-3 py-1.5 font-mono text-[12px] text-signal transition-colors hover:bg-signal hover:text-pitch md:hidden">Board</BoardLink>
+        <BoardLink className="ml-auto rounded-sm border border-signal/50 px-3 py-1.5 font-mono text-[15px] text-signal transition-colors hover:bg-signal hover:text-pitch md:hidden">Board</BoardLink>
       </nav>
     </header>
   )
@@ -49,14 +49,14 @@ export function Hero({ metrics }: { metrics: Metrics | null }) {
   useEffect(() => {
     const el = title.current; if (!el) return
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    animate(el.querySelectorAll('.ch'), { opacity: [0, 1], translateY: ['0.6em', '0em'], rotateX: [-70, 0], duration: 1000, delay: stagger(22, { start: 120 }), ease: 'outExpo' })
-    animate('.hero-fade', { opacity: [0, 1], translateY: [12, 0], duration: 900, delay: stagger(90, { start: 450 }), ease: 'outExpo' })
+    animate(el.querySelectorAll('.ch'), { opacity: [0, 1], translateY: ['0.6em', '0em'], rotateX: [-70, 0], duration: 1000, delay: stagger(18, { start: 0 }), ease: 'outExpo' })
+    animate('.hero-fade', { opacity: [0, 1], translateY: [12, 0], duration: 900, delay: stagger(70, { start: 150 }), ease: 'outExpo' })
   }, [])
   const e = metrics?.engine_v2; const v2 = e?.table.find((r) => String(r.method).startsWith('Engine v2'))
   return (
     <section id="top" className="relative px-5 pb-6 pt-20 md:px-8 md:pt-24">
       <div className="mx-auto w-full max-w-[1320px]">
-        <p className="hero-fade mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em] text-mute opacity-0">
+        <p className="hero-fade mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[14px] text-mute opacity-0">
           <span className="size-1.5 rounded-full bg-signal shadow-[0_0_10px_#3cf08f]" />
           <span className="text-signal">Course project</span><span>Analysis and Systems of Big Data</span><span className="text-line">/</span><span>IIITDM Kancheepuram</span>
         </p>
@@ -68,7 +68,7 @@ export function Hero({ metrics }: { metrics: Metrics | null }) {
               </span>
             ))}
           </h1>
-          <p className="hero-fade max-w-[70ch] text-[15px] leading-relaxed text-chalk/80 opacity-0">
+          <p className="hero-fade max-w-[62ch] text-[18px] leading-relaxed text-chalk/85 opacity-0">
             When an elite club loses a starter, Shadow Squad ranks the players who could replace him.{' '}
             {v2 ? <>Replayed on {e?.queries} past transfers, its top 25 held the real signing in {Math.round(Number(v2['R@25']) * 100)}% of cases. </> : null}
             <TabLink to="results" className="whitespace-nowrap text-signal underline-offset-4 hover:underline">See the results →</TabLink>
@@ -76,9 +76,9 @@ export function Hero({ metrics }: { metrics: Metrics | null }) {
         </div>
         <ol className="hero-fade mt-5 grid gap-px overflow-hidden rounded-sm border border-line bg-line opacity-0 md:grid-cols-3" aria-label="How to use the board">
           {GUIDE.map(([t, d], i) => (
-            <li key={t} className="flex items-baseline gap-3 bg-pitch/80 px-4 py-2.5 backdrop-blur-sm">
-              <span className="font-mono text-[12px] text-signal">{i + 1}</span>
-              <span className="text-[13px] leading-snug text-chalk/75"><b className="font-semibold text-chalk">{t}.</b> {d}</span>
+            <li key={t} className="flex gap-3 bg-pitch/80 px-5 py-4 backdrop-blur-sm">
+              <span className="font-display text-[26px] font-bold leading-none text-signal">{i + 1}</span>
+              <span><b className="block font-display text-[24px] font-bold uppercase leading-none text-chalk">{t}</b><span className="mt-1.5 block text-[16px] leading-snug text-chalk/75">{d}</span></span>
             </li>
           ))}
         </ol>

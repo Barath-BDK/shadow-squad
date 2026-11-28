@@ -23,12 +23,12 @@ export function Overview({ m }: { m: Metrics | null }) {
             const [q, text, big, small] = card[p.id]
             return (
               <TabLink key={p.id} to={p.id} className="reveal group relative flex min-h-[320px] flex-col bg-pitch/85 p-6 backdrop-blur-sm transition-colors hover:bg-turf2/90">
-                <span className="flex items-center justify-between font-mono text-[12px] text-signal"><span>{p.n} · {p.label}</span><span className="text-mute transition-all group-hover:translate-x-1 group-hover:text-signal">Open tab →</span></span>
+                <span className="flex items-center justify-between font-mono text-[15px] text-signal"><span>{p.n} · {p.label}</span><span className="text-mute transition-all group-hover:translate-x-1 group-hover:text-signal">Open tab →</span></span>
                 <h3 className="mt-6 font-display text-[38px] font-black uppercase leading-[0.95] text-chalk">{q}</h3>
-                <p className="mt-4 text-[15px] leading-relaxed text-chalk/80">{text}</p>
+                <p className="mt-4 text-[16px] leading-relaxed text-chalk/80">{text}</p>
                 <div className="mt-auto border-t border-line pt-4">
                   <div className="font-display text-[30px] font-bold leading-none text-chalk">{big}</div>
-                  <div className="mt-1 font-mono text-[11.5px] text-mute">{small}</div>
+                  <div className="mt-1 font-mono text-[14px] text-mute">{small}</div>
                 </div>
                 <span className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-signal transition-transform duration-500 group-hover:scale-x-100" />
               </TabLink>

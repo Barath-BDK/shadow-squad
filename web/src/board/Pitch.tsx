@@ -31,8 +31,8 @@ export function Pitch({ squad, sel, onPick, live }: { squad: Starter[]; sel: num
             <title>{s.name}</title>
             {on && <circle cx={x} cy={y} r={22} fill="none" stroke="#3cf08f" strokeOpacity=".35" strokeWidth="1"><animate attributeName="r" values="18;26;18" dur="2.4s" repeatCount="indefinite" /><animate attributeName="stroke-opacity" values=".5;0;.5" dur="2.4s" repeatCount="indefinite" /></circle>}
             <circle className="ring" cx={x} cy={y} r={on ? 17 : 14} fill="#3cf08f" fillOpacity={0.1 + 0.85 * k} stroke={on ? '#d4ff5a' : '#3cf08f'} strokeWidth={on ? 2.2 : 1.2} filter={on ? 'url(#glow)' : undefined} />
-            <text x={x} y={y + 4} textAnchor="middle" fontFamily="JetBrains Mono" fontWeight="500" fontSize="10.5" fill={k > 0.5 ? '#03130a' : '#e8f0ea'}>{initials(s.name)}</text>
-            <text x={x} y={y + 31} textAnchor="middle" fontFamily="Barlow" fontSize="10" fill={on ? '#d4ff5a' : '#c9d6cd'}>{surname(s.name)}</text>
+            <text x={x} y={y + 4} textAnchor="middle" fontFamily="JetBrains Mono" fontWeight="500" fontSize="12.5" fill={k > 0.5 ? '#03130a' : '#e8f0ea'}>{initials(s.name)}</text>
+            <text x={x} y={y + 31} textAnchor="middle" fontFamily="Barlow" fontSize="12.5" fill={on ? '#d4ff5a' : '#c9d6cd'}>{surname(s.name)}</text>
           </g>
         )
       })}

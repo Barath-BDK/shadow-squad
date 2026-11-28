@@ -38,11 +38,11 @@ export default function App() {
             <div className="px-5 pb-20 md:px-8">
               <div className="mx-auto grid max-w-[1320px] gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-2">
                 <BoardLink className="group flex items-end justify-between gap-6 bg-pitch/85 p-6 backdrop-blur-sm">
-                  <span><span className="font-mono text-[12px] uppercase tracking-[0.14em] text-signal">01 · Board</span><span className={`${big} mt-2 block text-chalk/70 transition-colors group-hover:text-chalk`}>Back to the board</span></span>
+                  <span><span className="font-mono text-[15px] text-signal">01 · Board</span><span className={`${big} mt-2 block text-chalk/70 transition-colors group-hover:text-chalk`}>Back to the board</span></span>
                   <span className={`${big} text-signal transition-transform group-hover:-translate-y-1`}>↑</span>
                 </BoardLink>
                 <TabLink to={next?.id ?? 'home'} className="group flex items-end justify-between gap-6 bg-pitch/85 p-6 backdrop-blur-sm">
-                  <span><span className="font-mono text-[12px] uppercase tracking-[0.14em] text-signal">{next ? `Next · ${next.n}` : 'Full time · 01'}</span><span className={`${big} mt-2 block text-chalk/70 transition-colors group-hover:text-chalk`}>{next ? next.title : 'The board'}</span></span>
+                  <span><span className="font-mono text-[15px] text-signal">{next ? `Next · ${next.n}` : 'Full time · 01'}</span><span className={`${big} mt-2 block text-chalk/70 transition-colors group-hover:text-chalk`}>{next ? next.title : 'The board'}</span></span>
                   <span className={`${big} text-signal transition-transform group-hover:translate-x-2`}>→</span>
                 </TabLink>
               </div>
@@ -53,14 +53,14 @@ export default function App() {
           <div className="mx-auto flex max-w-[1320px] flex-wrap items-end justify-between gap-6">
             <div>
               <div className="font-display text-[64px] font-black uppercase leading-none text-chalk/90">Shadow<span className="text-signal">squad</span></div>
-              <p className="mt-2 text-[13.5px] text-mute">Analysis and Systems of Big Data · IIITDM Kancheepuram · end-semester project</p>
-              <p className="mt-1 text-[13.5px] text-mute">{TEAM.join(' · ')}</p>
-              <nav aria-label="Footer" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[12px] text-mute">
+              <p className="mt-2 text-[16px] text-mute">Analysis and Systems of Big Data · IIITDM Kancheepuram · end-semester project</p>
+              <p className="mt-1 text-[16px] text-mute">{TEAM.join(' · ')}</p>
+              <nav aria-label="Footer" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[15px] text-mute">
                 <TabLink to="home" className="hover:text-chalk">Board</TabLink>
                 {PAGES.map((p) => <TabLink key={p.id} to={p.id} className="hover:text-chalk">{p.label}</TabLink>)}
               </nav>
             </div>
-            <p className="max-w-[52ch] font-mono text-[11px] leading-relaxed text-mute">Data: FBref, Understat and Transfermarkt public dumps. Market values are crowd estimates. Lists are research output, not transfer advice. {index && `Data files built ${index.generated}.`}</p>
+            <p className="max-w-[52ch] font-mono text-[14px] leading-relaxed text-mute">Data: FBref, Understat and Transfermarkt public dumps. Market values are crowd estimates. Lists are research output, not transfer advice. {index && `Data files built ${index.generated}.`}</p>
           </div>
         </footer>
         {overlay}

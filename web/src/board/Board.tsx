@@ -44,7 +44,7 @@ export function Board({ index }: { index: Index | null }) {
           <div className="flex flex-wrap items-center gap-3">
             <Select label="Season" value={season} onChange={(v) => { setSeason(v); setSid(null) }} options={seasons.map((s) => [s, s === 'live' ? 'Now (live)' : `${seasonLabel(s)} backtest`])} />
             <Select label="Club" value={slug} onChange={(v) => { setSlug(v); setSid(null) }} options={clubs.map((c) => [c.slug, `${c.club} · ${c.league}`])} wide />
-            <div role="tablist" aria-label="View" className="ml-auto flex rounded-sm border border-line p-0.5 font-mono text-[12px]">
+            <div role="tablist" aria-label="View" className="ml-auto flex rounded-sm border border-line p-0.5 font-mono text-[15px]">
               {([['list', 'Shadow list'], ['compare', 'Compare'], ['rebuild', 'Budget rebuild']] as const).map(([k, l]) => (
                 <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`rounded-[2px] px-3 py-1.5 transition-colors ${tab === k ? 'bg-signal text-pitch' : 'text-mute hover:text-chalk'}`}>{l}</button>
               ))}
@@ -56,17 +56,17 @@ export function Board({ index }: { index: Index | null }) {
           <div className="grid gap-8 lg:grid-cols-[380px_1fr]">
             <aside className="lg:sticky lg:top-[132px] lg:self-start">
               <div className="mb-3 flex items-baseline justify-between">
-                <h3 className="font-display text-[34px] font-bold leading-none text-chalk">{file.club}</h3>
-                <span className={`rounded-sm px-2 py-0.5 font-mono text-[10.5px] ${live ? 'bg-signal text-pitch' : 'border border-mute/50 text-mute'}`}>{live ? 'LIVE' : `BACKTEST ${seasonLabel(season)}`}</span>
+                <h3 className="font-display text-[40px] font-bold leading-none text-chalk">{file.club}</h3>
+                <span className={`rounded-sm px-2 py-0.5 font-mono text-[14px] ${live ? 'bg-signal text-pitch' : 'border border-mute/50 text-mute'}`}>{live ? 'LIVE' : `BACKTEST ${seasonLabel(season)}`}</span>
               </div>
               <div className="overflow-hidden rounded-sm border border-line"><Pitch squad={file.squad} sel={starter.id} onPick={(id) => { setSid(id); setCid(null) }} live={live} /></div>
-              <p className="mt-2 text-[12.5px] leading-snug text-mute">{live ? 'Fuller circle = higher estimated chance he is gone by next season.' : 'Filled circles: starters who played under 450 league minutes for the club the next season.'}</p>
+              <p className="mt-2 text-[15px] leading-snug text-mute">{live ? 'Fuller circle = higher estimated chance he is gone by next season.' : 'Filled circles: starters who played under 450 league minutes for the club the next season.'}</p>
               <div className="mt-5 rounded-sm border border-line bg-turf/70 p-4 backdrop-blur-sm">
-                <div className="font-display text-[26px] font-bold leading-tight text-chalk">{starter.name}</div>
-                <div className="text-[13.5px] text-mute">{POS_NAME[starter.pos] ?? starter.pos}{starter.age != null && `, age ${Math.round(starter.age)}`}{starter.minutes != null && `, ${starter.minutes.toLocaleString()} min`}, {eur(starter.value)}</div>
-                {live ? <p className="mt-3 text-[13.5px] text-chalk/85">Departure risk <b className="text-signal">{Math.round((starter.risk ?? 0) * 100)}%</b>. Contract until {starter.contract ?? 'unknown'} (context only; the risk model cannot use contracts because past contract dates are not in the data).</p>
-                  : <p className="mt-3 text-[13.5px] text-chalk/85">{starter.left ? 'He left or lost his place that summer.' : 'He stayed and played the next season.'}</p>}
-                <div className="mt-3"><Spark pts={starter.spark} w={330} h={48} /></div>
+                <div className="text-[15px] text-signal">Selected starter</div><div className="font-display text-[32px] font-bold leading-tight text-chalk">{starter.name}</div>
+                <div className="text-[16px] text-mute">{POS_NAME[starter.pos] ?? starter.pos}{starter.age != null && `, age ${Math.round(starter.age)}`}{starter.minutes != null && `, ${starter.minutes.toLocaleString()} min`}, {eur(starter.value)}</div>
+                {live ? <p className="mt-3 text-[16px] text-chalk/85">Departure risk <b className="text-signal">{Math.round((starter.risk ?? 0) * 100)}%</b>. Contract until {starter.contract ?? 'unknown'} (context only; the risk model cannot use contracts because past contract dates are not in the data).</p>
+                  : <p className="mt-3 text-[16px] text-chalk/85">{starter.left ? 'He left or lost his place that summer.' : 'He stayed and played the next season.'}</p>}
+                <div className="mt-4 text-[16px] font-semibold text-chalk">Market value history</div><div className="mt-1"><Spark pts={starter.spark} w={330} h={56} /></div>
               </div>
             </aside>
             <div className="min-w-0">
@@ -84,9 +84,9 @@ export function Board({ index }: { index: Index | null }) {
 
 function Select({ label, value, onChange, options, wide }: { label: string; value: string; onChange: (v: string) => void; options: string[][]; wide?: boolean }) {
   return (
-    <label className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-mute">
+    <label className="flex items-center gap-2 font-mono text-[14px] text-mute">
       {label}
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={`rounded-sm border border-line bg-turf px-2.5 py-1.5 font-sans text-[14px] normal-case tracking-normal text-chalk outline-none focus:border-signal ${wide ? 'min-w-[260px]' : ''}`}>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className={`rounded-sm border border-line bg-turf px-2.5 py-1.5 font-sans text-[16px] normal-case tracking-normal text-chalk outline-none focus:border-signal ${wide ? 'min-w-[260px]' : ''}`}>
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
     </label>
@@ -98,15 +98,15 @@ export function SectionHead({ n, kicker, title, sub, takeaway }: { n: string; ki
     <div className="mb-10">
       <div className="grid gap-4 md:grid-cols-[1fr_1fr] md:items-end">
         <div>
-          <div className="mb-3 flex items-center gap-3 font-mono text-[12px] text-signal"><span>{n}</span><span className="h-px w-10 bg-signal/50" /><span className="uppercase tracking-[0.14em]">{kicker}</span></div>
+          <div className="mb-3 flex items-center gap-3 font-mono text-[15px] text-signal"><span>{n}</span><span className="h-px w-10 bg-signal/50" /><span className="">{kicker}</span></div>
           <h2 className="font-display text-[clamp(44px,6.5vw,92px)] font-black uppercase leading-[0.88] text-chalk">{title}</h2>
         </div>
-        {sub && <p className="max-w-[54ch] text-[16px] leading-relaxed text-mute md:justify-self-end">{sub}</p>}
+        {sub && <p className="max-w-[54ch] text-[17px] leading-relaxed text-mute md:justify-self-end">{sub}</p>}
       </div>
       {takeaway && (
         <p className="mt-8 grid gap-1 border-l-2 border-signal bg-turf/75 px-5 py-4 backdrop-blur-sm md:grid-cols-[120px_1fr] md:gap-6">
-          <span className="font-mono text-[11.5px] uppercase tracking-[0.14em] text-signal">In one line</span>
-          <span className="text-[16.5px] leading-relaxed text-chalk">{takeaway}</span>
+          <span className="font-mono text-[14px] text-signal">In one line</span>
+          <span className="text-[17px] leading-relaxed text-chalk">{takeaway}</span>
         </p>
       )}
     </div>

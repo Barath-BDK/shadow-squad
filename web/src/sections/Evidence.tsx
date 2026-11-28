@@ -9,7 +9,7 @@ function CIPlot({ m, k: key = 'R@10', ticks = [0, 0.2, 0.4, 0.6] }: { m: NonNull
   const W = 640, row = 34, mx = ticks[ticks.length - 1], x = (v: number) => 230 + (v / mx) * (W - 270)
   return (
     <svg viewBox={`0 0 ${W} ${rows.length * row + 34}`} className="w-full" role="img" aria-label={`${key} with 95% bootstrap intervals for each method`}>
-      {ticks.map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1="4" y2={rows.length * row + 8} stroke="rgb(120 255 170 / .1)" /><text x={x(t)} y={rows.length * row + 26} textAnchor="middle" fontFamily="JetBrains Mono" fontSize="10" fill="#85a091">{t.toFixed(1)}</text></g>)}
+      {ticks.map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1="4" y2={rows.length * row + 8} stroke="rgb(120 255 170 / .1)" /><text x={x(t)} y={rows.length * row + 26} textAnchor="middle" fontFamily="JetBrains Mono" fontSize="12.5" fill="#85a091">{t.toFixed(1)}</text></g>)}
       {rows.map((r, i) => {
         const k = String(r.method); const ci = m.ci[k]?.[`${key}_ci`] ?? [0, 0]; const v = Number(r[key]); const y = 18 + i * row; const c = COL[k] ?? '#4d6b5b'; const main = k.startsWith('Engine v2')
         return (
@@ -17,7 +17,7 @@ function CIPlot({ m, k: key = 'R@10', ticks = [0, 0.2, 0.4, 0.6] }: { m: NonNull
             <text x="0" y={y + 4} fontFamily="Barlow" fontSize="13" fill={main ? '#e8f0ea' : '#a9bdb1'} fontWeight={main ? 600 : 400}>{k}</text>
             <line x1={x(ci[0])} x2={x(ci[1])} y1={y} y2={y} stroke={c} strokeWidth="2" strokeOpacity=".55" strokeLinecap="round" />
             <circle cx={x(v)} cy={y} r={main ? 6 : 4.5} fill={c} />
-            <text x={x(ci[1]) + 8} y={y + 4} fontFamily="JetBrains Mono" fontSize="10.5" fill={main ? '#3cf08f' : '#85a091'}>{v.toFixed(2)}</text>
+            <text x={x(ci[1]) + 8} y={y + 4} fontFamily="JetBrains Mono" fontSize="12.5" fill={main ? '#3cf08f' : '#85a091'}>{v.toFixed(2)}</text>
           </g>
         )
       })}
@@ -28,8 +28,8 @@ function CIPlot({ m, k: key = 'R@10', ticks = [0, 0.2, 0.4, 0.6] }: { m: NonNull
 function Table({ rows, cols }: { rows: Record<string, unknown>[]; cols: [string, string, (v: unknown) => string][] }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[520px] text-left text-[13.5px]">
-        <thead className="font-mono text-[10.5px] uppercase tracking-wider text-mute"><tr>{cols.map(([, l]) => <th key={l} className="py-2 pr-3 font-normal">{l}</th>)}</tr></thead>
+      <table className="w-full min-w-[520px] text-left text-[16px]">
+        <thead className="font-mono text-[14px] text-mute"><tr>{cols.map(([, l]) => <th key={l} className="py-2 pr-3 font-normal">{l}</th>)}</tr></thead>
         <tbody>{rows.map((r, i) => <tr key={i} className={`border-t border-line ${String(r.method ?? '').startsWith('Live engine') ? 'text-signal' : 'text-chalk/85'}`}>{cols.map(([k, l, f]) => <td key={l} className="py-2 pr-3">{f(r[k])}</td>)}</tr>)}</tbody>
       </table>
     </div>
@@ -59,19 +59,19 @@ export function Evidence({ m }: { m: Metrics | null }) {
           takeaway={v2row && v1 && mv ? `Engine v2 has the real signing in its top 10 for ${pc(v2row['R@10'])} and in its top 25 for ${pc(v2row['R@25'])} of ${e?.queries} held-out replacements. That is significantly better than the learned ranker alone (recall@25 p = ${v1['R@25'][1].toFixed(3)}), but not proven better than simply ranking by market value (p = ${mv['R@10'][1].toFixed(2)}).` : undefined} />
         <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr]">
           <div className="reveal rounded-sm border border-line bg-pitch/80 p-6 backdrop-blur-sm">
-            <h3 className="font-mono text-[12px] uppercase tracking-wider text-mute">Replacement queries 2020-2024 · {e?.queries} queries · recall@10</h3>
+            <h3 className="font-mono text-[15px] text-mute">Replacement queries 2020-2024 · {e?.queries} queries · recall@10</h3>
             <div className="mt-5">{e && <CIPlot m={e} />}</div>
-            <h3 className="mt-8 font-mono text-[12px] uppercase tracking-wider text-mute">Same queries · recall@25</h3>
+            <h3 className="mt-8 font-mono text-[15px] text-mute">Same queries · recall@25</h3>
             <div className="mt-5">{e && <CIPlot m={e} k="R@25" ticks={[0, 0.2, 0.4, 0.6, 0.8]} />}</div>
           </div>
           <div className="reveal space-y-8">
-            <div><h3 className="mb-2 font-mono text-[12px] uppercase tracking-wider text-mute">Live engine, backtest · {m.live_queries.toLocaleString()} signings</h3><Table rows={m.live_backtest} cols={cols} /></div>
-            <div><h3 className="mb-2 font-mono text-[12px] uppercase tracking-wider text-mute">Summer 2026, never seen · {m.summer_2026_n} signings</h3><Table rows={m.summer_2026} cols={cols} /></div>
+            <div><h3 className="mb-2 font-mono text-[15px] text-mute">Live engine, backtest · {m.live_queries.toLocaleString()} signings</h3><Table rows={m.live_backtest} cols={cols} /></div>
+            <div><h3 className="mb-2 font-mono text-[15px] text-mute">Summer 2026, never seen · {m.summer_2026_n} signings</h3><Table rows={m.summer_2026} cols={cols} /></div>
           </div>
         </div>
         <h3 className="reveal mt-16 font-display text-[40px] font-black uppercase text-chalk">What does not work, said plainly</h3>
         <div className="mt-6 grid gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-2">
-          {notes.map(([h, b]) => <div key={h} className="reveal bg-pitch/85 p-6 backdrop-blur-sm"><h4 className="font-display text-[24px] font-bold text-gold">{h}</h4><p className="mt-2 text-[15px] leading-relaxed text-chalk/80">{b}</p></div>)}
+          {notes.map(([h, b]) => <div key={h} className="reveal bg-pitch/85 p-6 backdrop-blur-sm"><h4 className="font-display text-[24px] font-bold text-gold">{h}</h4><p className="mt-2 text-[16px] leading-relaxed text-chalk/80">{b}</p></div>)}
         </div>
       </div>
     </section>

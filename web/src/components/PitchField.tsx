@@ -64,15 +64,13 @@ export function PitchField() {
         ctx.strokeStyle = tr.home ? `rgba(60,240,143,${a})` : `rgba(232,240,234,${a * 0.7})`; ctx.lineWidth = 1.2
         ctx.beginPath(); ctx.moveTo(X(tr.a[0]), Y(tr.a[1])); ctx.lineTo(X(tr.b[0]), Y(tr.b[1])); ctx.stroke()
       }
-      ctx.setLineDash([3, 5]); ctx.strokeStyle = team === A ? 'rgba(60,240,143,0.45)' : 'rgba(232,240,234,0.35)'
+      ctx.setLineDash([3, 5]); ctx.strokeStyle = team === A ? 'rgba(60,240,143,0.25)' : 'rgba(232,240,234,0.2)'
       ctx.beginPath(); ctx.moveTo(X(team[from].x), Y(team[from].y)); ctx.lineTo(X(ball.x), Y(ball.y)); ctx.stroke(); ctx.setLineDash([])
-      for (const p of A) { ctx.fillStyle = 'rgba(60,240,143,0.8)'; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 6, 0, 6.283); ctx.fill() }
-      for (const p of B) { ctx.strokeStyle = 'rgba(232,240,234,0.7)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 6, 0, 6.283); ctx.stroke() }
-      const g = ctx.createRadialGradient(X(ball.x), Y(ball.y), 0, X(ball.x), Y(ball.y), 22); g.addColorStop(0, 'rgba(212,255,90,0.5)'); g.addColorStop(1, 'rgba(212,255,90,0)')
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X(ball.x), Y(ball.y), 22, 0, 6.283); ctx.fill()
-      ctx.fillStyle = '#d4ff5a'; ctx.beginPath(); ctx.arc(X(ball.x), Y(ball.y), 3.2, 0, 6.283); ctx.fill()
+      for (const p of A) { ctx.fillStyle = 'rgba(60,240,143,0.4)'; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 6, 0, 6.283); ctx.fill() }
+      for (const p of B) { ctx.strokeStyle = 'rgba(232,240,234,0.35)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 6, 0, 6.283); ctx.stroke() }
+      ctx.fillStyle = 'rgba(232,240,234,0.55)'; ctx.beginPath(); ctx.arc(X(ball.x), Y(ball.y), 3, 0, 6.283); ctx.fill()
       // keep text readable: darken the left side and the bottom
-      const v = ctx.createLinearGradient(0, 0, W, 0); v.addColorStop(0, 'rgba(3,8,6,0.62)'); v.addColorStop(0.55, 'rgba(3,8,6,0.25)'); v.addColorStop(1, 'rgba(3,8,6,0.1)')
+      const v = ctx.createLinearGradient(0, 0, W, 0); v.addColorStop(0, 'rgba(3,8,6,0.62)'); v.addColorStop(0.55, 'rgba(3,8,6,0.4)'); v.addColorStop(1, 'rgba(3,8,6,0.3)')
       ctx.fillStyle = v; ctx.fillRect(0, 0, W, H)
     }
     if (still) draw(performance.now()); else raf = requestAnimationFrame(draw)

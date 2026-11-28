@@ -11,10 +11,10 @@ function HBars({ rows, k, label, color, max }: { rows: Row[]; k: string; label: 
   return (
     <ul className="space-y-1.5">
       {rows.map((r) => (
-        <li key={String(r[label])} className="grid grid-cols-[minmax(0,1fr)_120px_40px] items-center gap-3 text-[12.5px]">
+        <li key={String(r[label])} className="grid grid-cols-[minmax(0,1fr)_120px_40px] items-center gap-3 text-[15px]">
           <span className="truncate text-chalk/85" title={String(r[label])}>{String(r[label])}</span>
           <span className="h-1.5 overflow-hidden rounded-full bg-chalk/10"><span className="block h-full rounded-full" style={{ width: `${Math.max(0, (Number(r[k]) / mx) * 100)}%`, background: color(r) }} /></span>
-          <span className="text-right font-mono text-[11px] text-mute">{Number(r[k]).toFixed(2)}</span>
+          <span className="text-right font-mono text-[14px] text-mute">{Number(r[k]).toFixed(2)}</span>
         </li>
       ))}
     </ul>
@@ -25,8 +25,8 @@ function Card({ area, algos, where, children, wide }: { area: string; algos: str
   return (
     <article className={`reveal flex flex-col bg-pitch/85 p-6 backdrop-blur-sm ${wide ? 'md:col-span-2' : ''}`}>
       <h3 className="font-display text-[30px] font-black uppercase leading-none text-chalk">{area}</h3>
-      <p className="mt-3 font-mono text-[11.5px] leading-relaxed text-signal">{algos}</p>
-      <p className="mt-3 text-[14.5px] leading-relaxed text-chalk/80">{where}</p>
+      <p className="mt-3 font-mono text-[14px] leading-relaxed text-signal">{algos}</p>
+      <p className="mt-3 text-[16px] leading-relaxed text-chalk/80">{where}</p>
       {children && <div className="mt-5 border-t border-line pt-4">{children}</div>}
     </article>
   )
@@ -54,14 +54,14 @@ export function Methods({ m }: { m: Metrics | null }) {
           <Card area="Clustering" algos="k-means · Ward · Gaussian mixture · bisecting k-means (Spark) · DBSCAN (distributed in Spark) · OPTICS · HDBSCAN · k-medoids · fuzzy c-means · k-prototypes"
             where={`Which roles exist inside a position? ${cu ? `${cu.players} ${cu.position === 'CB' ? 'centre-backs' : cu.position}, 2023-24.` : ''} Density methods find one blob; fuzzy c-means calls ${cu ? Math.round(cu['fcm_hybrid_share_0.6'] * 100) : '–'}% of players hybrids of two roles.`}>
             {cu && <HBars rows={cu.table.filter((r) => Number(r.clusters) > 1)} k="ARI_vs_archetypes" label="algorithm" color={() => '#3cf08f'} max={1} />}
-            <p className="mt-2 font-mono text-[10.5px] text-mute">agreement with the Spark archetypes (ARI)</p>
+            <p className="mt-2 font-mono text-[14px] text-mute">agreement with the Spark archetypes (ARI)</p>
           </Card>
           <Card area="Frequent patterns" algos="Apriori · FP-Growth · DHP · DIC · Eclat · Partition · A-Close and CHARM (closed) · Pincer-Search and GenMax (maximal) · longest itemsets · PrefixSpan"
             where="Which trait combinations did past signings share, and which career paths come before a move up? Closed and maximal itemsets become the pattern-match score the board prints under a candidate." />
           <Card area="Genetic algorithms" algos="Binary encoding · roulette, rank and tournament selection · one-point, two-point and uniform crossover · bit-flip mutation · elitism · random-search baseline · exact ILP"
             where={`The budget rebuild. On ${ga?.instances ?? '–'} real summers, random search with the same evaluations reaches the optimum in ${ga ? Math.round(ga.random_search.success * 100) : '–'}% of runs. Success rate with elitism:`}>
             {ga && (
-              <table className="w-full text-center font-mono text-[11.5px]">
+              <table className="w-full text-center font-mono text-[14px]">
                 <thead><tr className="text-mute"><th></th>{['one-point', 'two-point', 'uniform'].map((c) => <th key={c} className="pb-1 font-normal">{c}</th>)}</tr></thead>
                 <tbody>{['roulette', 'rank', 'tournament'].map((s) => (
                   <tr key={s}><td className="pr-2 text-left text-mute">{s}</td>{['one-point', 'two-point', 'uniform'].map((c) => { const v = cell(s, c); return <td key={c} className="p-0.5"><div className="rounded-[2px] py-1.5 text-pitch" style={{ background: `rgb(60 240 143 / ${0.25 + 0.75 * (v - 0.85) / 0.15})` }}>{Math.round(v * 100)}%</div></td> })}</tr>

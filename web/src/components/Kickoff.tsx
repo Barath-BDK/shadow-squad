@@ -34,7 +34,7 @@ export function useKickoff(start: Page, setPage: (p: Page) => void) {
         <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-chalk/30" />
         <div className="absolute left-1/2 top-1/2 grid size-[min(64vw,440px)] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-chalk/30 bg-turf/80">
           <div className="text-center">
-            <div className="font-mono text-[13px] tracking-[0.2em] text-signal">{label.n}</div>
+            <div className="font-mono text-[15px] tracking-[0.2em] text-signal">{label.n}</div>
             <div className="mt-2 px-6 font-display text-[clamp(44px,7vw,92px)] font-black uppercase leading-[0.9] text-chalk">{label.t}</div>
           </div>
         </div>
