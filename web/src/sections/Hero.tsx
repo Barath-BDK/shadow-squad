@@ -21,21 +21,20 @@ export function BoardLink({ className, children }: { className?: string; childre
 export function Nav({ page }: { page: Page }) {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-pitch/70 backdrop-blur-md">
-      <nav className="mx-auto flex h-14 max-w-[1320px] items-center gap-8 px-5 md:px-8" aria-label="Main">
-        <TabLink to="home" className="group flex items-center gap-2 font-mono text-[15px] font-medium tracking-tight text-chalk" aria-label="Shadow Squad board">
+      <nav className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-8 px-5 md:h-14 md:flex-nowrap md:px-8" aria-label="Main">
+        <TabLink to="home" className="group flex h-12 items-center gap-2 font-mono text-[15px] font-medium tracking-tight text-chalk md:h-auto" aria-label="Shadow Squad board">
           <Ball size={19} fill="#030806" ink="#3cf08f" className="transition-transform duration-700 ease-out group-hover:rotate-[360deg]" />
           shadow<span className="text-signal">squad</span>
         </TabLink>
-        <div className="ml-auto hidden items-center gap-7 font-mono text-[15px] md:flex">
+        <div className="-mx-5 flex w-[calc(100%+40px)] items-center gap-6 overflow-x-auto border-t border-line px-5 py-2.5 font-mono text-[15px] whitespace-nowrap md:mx-0 md:ml-auto md:w-auto md:gap-7 md:overflow-visible md:border-0 md:p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <TabLink to="home" aria-current={page === 'home' ? 'page' : undefined} className={tabCls(page === 'home')}>Board</TabLink>
           {PAGES.map((p) => <TabLink key={p.id} to={p.id} aria-current={page === p.id ? 'page' : undefined} className={tabCls(page === p.id)}>{p.label}</TabLink>)}
         </div>
-        <BoardLink className="ml-auto rounded-sm border border-signal/50 px-3 py-1.5 font-mono text-[15px] text-signal transition-colors hover:bg-signal hover:text-pitch md:hidden">Board</BoardLink>
       </nav>
     </header>
   )
 }
-const tabCls = (on: boolean) => `relative py-1 transition-colors ${on ? 'text-chalk after:absolute after:inset-x-0 after:-bottom-[15px] after:h-0.5 after:bg-signal' : 'text-mute hover:text-chalk'}`
+const tabCls = (on: boolean) => `relative py-1 transition-colors ${on ? 'text-chalk after:absolute after:inset-x-0 after:-bottom-[11px] md:after:-bottom-[15px] after:h-0.5 after:bg-signal' : 'text-mute hover:text-chalk'}`
 
 const GUIDE = [
   ['Pick a club', 'Now is the live board. A past season replays that summer and shows who the club really signed.'],
@@ -54,7 +53,7 @@ export function Hero({ metrics }: { metrics: Metrics | null }) {
   }, [])
   const e = metrics?.engine_v2; const v2 = e?.table.find((r) => String(r.method).startsWith('Engine v2'))
   return (
-    <section id="top" className="relative px-5 pb-6 pt-20 md:px-8 md:pt-24">
+    <section id="top" className="relative px-5 pb-6 pt-32 md:px-8 md:pt-24">
       <div className="mx-auto w-full max-w-[1320px]">
         <p className="hero-fade mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[14px] text-mute opacity-0">
           <span className="size-1.5 rounded-full bg-signal shadow-[0_0_10px_#3cf08f]" />

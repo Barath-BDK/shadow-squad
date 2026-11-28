@@ -72,6 +72,11 @@ export function PitchField() {
       // keep text readable: darken the left side and the bottom
       const v = ctx.createLinearGradient(0, 0, W, 0); v.addColorStop(0, 'rgba(3,8,6,0.62)'); v.addColorStop(0.55, 'rgba(3,8,6,0.4)'); v.addColorStop(1, 'rgba(3,8,6,0.3)')
       ctx.fillStyle = v; ctx.fillRect(0, 0, W, H)
+      // and calm the content column, so no player or ball ever sits behind text; the motion stays visible in the margins
+      const pad = W >= 768 ? 32 : 20, cw = Math.min(W - 2 * pad, 1320), l = (W - cw) / 2, r = l + cw, f = 80
+      const veil = ctx.createLinearGradient(l - f, 0, r + f, 0), e0 = f / (cw + 2 * f)
+      veil.addColorStop(0, 'rgba(3,8,6,0)'); veil.addColorStop(e0, 'rgba(3,8,6,0.62)'); veil.addColorStop(1 - e0, 'rgba(3,8,6,0.62)'); veil.addColorStop(1, 'rgba(3,8,6,0)')
+      ctx.fillStyle = veil; ctx.fillRect(l - f, 0, cw + 2 * f, H)
     }
     if (still) draw(performance.now()); else raf = requestAnimationFrame(draw)
     const vis = () => { cancelAnimationFrame(raf); if (!document.hidden && !still) raf = requestAnimationFrame(draw) }

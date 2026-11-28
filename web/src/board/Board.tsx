@@ -54,7 +54,7 @@ export function Board({ index }: { index: Index | null }) {
         {err && <p className="text-gold">Could not load this club ({err}).</p>}
         {file && starter && list && (
           <div className="grid gap-8 lg:grid-cols-[380px_1fr]">
-            <aside className="lg:sticky lg:top-[132px] lg:self-start">
+            <aside className="xl:sticky xl:top-[132px] xl:self-start">
               <div className="mb-3 flex items-baseline justify-between">
                 <h3 className="font-display text-[40px] font-bold leading-none text-chalk">{file.club}</h3>
                 <span className={`rounded-sm px-2 py-0.5 font-mono text-[14px] ${live ? 'bg-signal text-pitch' : 'border border-mute/50 text-mute'}`}>{live ? 'LIVE' : `BACKTEST ${seasonLabel(season)}`}</span>

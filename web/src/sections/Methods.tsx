@@ -21,9 +21,9 @@ function HBars({ rows, k, label, color, max }: { rows: Row[]; k: string; label: 
   )
 }
 
-function Card({ area, algos, where, children, wide }: { area: string; algos: string; where: string; children?: React.ReactNode; wide?: boolean }) {
+function Card({ area, algos, where, children, wide, span = '' }: { area: string; algos: string; where: string; children?: React.ReactNode; wide?: boolean; span?: string }) {
   return (
-    <article className={`reveal flex flex-col bg-pitch/85 p-6 backdrop-blur-sm ${wide ? 'md:col-span-2' : ''}`}>
+    <article className={`reveal flex flex-col bg-pitch/85 p-6 backdrop-blur-sm ${wide ? 'md:col-span-2' : span}`}>
       <h3 className="font-display text-[30px] font-black uppercase leading-none text-chalk">{area}</h3>
       <p className="mt-3 font-mono text-[14px] leading-relaxed text-signal">{algos}</p>
       <p className="mt-3 text-[16px] leading-relaxed text-chalk/80">{where}</p>
@@ -69,7 +69,7 @@ export function Methods({ m }: { m: Metrics | null }) {
               </table>
             )}
           </Card>
-          <Card area="Big Data systems" algos="PySpark 4 · Parquet lake · Spark MLlib · GraphFrames · Structured Streaming with Count-Min Sketch · DuckDB SQL · dashboards (Streamlit, this site)"
+          <Card span="md:col-span-2 xl:col-span-1" area="Big Data systems" algos="PySpark 4 · Parquet lake · Spark MLlib · GraphFrames · Structured Streaming with Count-Min Sketch · DuckDB SQL · dashboards (Streamlit, this site)"
             where="Every mining task ran in Spark local mode with its plan and runtime printed. This site is the dashboard: every list is precomputed to static files, so it needs no server." />
           <Card area="Beyond the course" algos="LambdaMART learning-to-rank · discrete-time hazard and Cox PH · split conformal prediction · causal forest · hedonic pricing · counterfactual attacks · integer programming · SHAP"
             where="Ranking, survival, guaranteed list sizes, the effect of moving up, market mispricing, gaming the model and the exact rebuild optimum: the questions a club would pay to have answered." wide />

@@ -57,12 +57,12 @@ export function Evidence({ m }: { m: Metrics | null }) {
       <div ref={ref} className="mx-auto max-w-[1320px]">
         <SectionHead n="03" kicker="Results" title="Does the list find the real signing?" sub="Recall@10 is the share of real signings that appeared in the top 10 of the list made before the window opened. Bars are 95% bootstrap intervals over queries."
           takeaway={v2row && v1 && mv ? `Engine v2 has the real signing in its top 10 for ${pc(v2row['R@10'])} and in its top 25 for ${pc(v2row['R@25'])} of ${e?.queries} held-out replacements. That is significantly better than the learned ranker alone (recall@25 p = ${v1['R@25'][1].toFixed(3)}), but not proven better than simply ranking by market value (p = ${mv['R@10'][1].toFixed(2)}).` : undefined} />
-        <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr]">
+        <div className="grid gap-10 xl:grid-cols-[1.25fr_1fr]">
           <div className="reveal rounded-sm border border-line bg-pitch/80 p-6 backdrop-blur-sm">
             <h3 className="font-mono text-[15px] text-mute">Replacement queries 2020-2024 · {e?.queries} queries · recall@10</h3>
-            <div className="mt-5">{e && <CIPlot m={e} />}</div>
+            <div className="mt-5 overflow-x-auto"><div className="min-w-[600px]">{e && <CIPlot m={e} />}</div></div>
             <h3 className="mt-8 font-mono text-[15px] text-mute">Same queries · recall@25</h3>
-            <div className="mt-5">{e && <CIPlot m={e} k="R@25" ticks={[0, 0.2, 0.4, 0.6, 0.8]} />}</div>
+            <div className="mt-5 overflow-x-auto"><div className="min-w-[600px]">{e && <CIPlot m={e} k="R@25" ticks={[0, 0.2, 0.4, 0.6, 0.8]} />}</div></div>
           </div>
           <div className="reveal space-y-8">
             <div><h3 className="mb-2 font-mono text-[15px] text-mute">Live engine, backtest · {m.live_queries.toLocaleString()} signings</h3><Table rows={m.live_backtest} cols={cols} /></div>

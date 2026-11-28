@@ -20,10 +20,10 @@ export function useKickoff(start: Page, setPage: (p: Page) => void) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !wipe.current || !ball.current) return swap()
     busy.current = true
     const info = PAGES.find((x) => x.id === p); setLabel(info ? { n: info.n, t: info.title } : { n: '01', t: 'The board' })
-    animate(ball.current, { x: ['-12vw', '112vw'], rotate: [0, 1080], duration: 1300, ease: 'inOutSine' })
-    await animate(wipe.current, { x: ['-101%', '0%'], duration: 460, ease: 'inOutQuart' })
+    animate(ball.current, { x: ['-12vw', '112vw'], rotate: [0, 1080], duration: 1800, ease: 'inOutSine' })
+    await animate(wipe.current, { x: ['-101%', '0%'], duration: 620, ease: 'inOutQuart' })
     swap()
-    await animate(wipe.current, { x: ['0%', '101%'], duration: 520, delay: 300, ease: 'inOutQuart' })
+    await animate(wipe.current, { x: ['0%', '101%'], duration: 660, delay: 540, ease: 'inOutQuart' })
     busy.current = false
   }, [setPage])
 

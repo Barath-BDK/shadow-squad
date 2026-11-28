@@ -29,7 +29,7 @@ export default function App() {
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-sm focus:bg-signal focus:px-3 focus:py-2 focus:text-pitch">Skip to content</a>
         <PitchField />
         <Nav page={page} />
-        <main id="main" className={page === 'home' ? '' : 'pt-14'}>
+        <main id="main" className={page === 'home' ? '' : 'pt-24 md:pt-14'}>
           {page === 'home' && <><Hero metrics={metrics} /><Board index={index} /><Overview m={metrics} /></>}
           {page === 'pipeline' && <How m={metrics} />}
           {page === 'results' && <Evidence m={metrics} />}
