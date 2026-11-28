@@ -1,14 +1,13 @@
 import { createContext, useContext } from 'react'
 
-// The site is five tabs: the home page (hero + programme) and one page per section, each at its own path.
+// The home page is the project overview with the board on it; the three tabs hold the detail behind it.
 export const PAGES = [
-  { id: 'board', label: 'Board', n: '01', title: 'The board' },
-  { id: 'how', label: 'How it works', n: '02', title: 'How it works' },
-  { id: 'evidence', label: 'Evidence', n: '03', title: 'Evidence' },
-  { id: 'methods', label: 'Course map', n: '04', title: 'Course map' },
+  { id: 'pipeline', label: 'Pipeline', n: '02', title: 'Pipeline' },
+  { id: 'results', label: 'Results', n: '03', title: 'Results' },
+  { id: 'topics', label: 'Course topics', n: '04', title: 'Course topics' },
 ] as const
 export type Page = 'home' | (typeof PAGES)[number]['id']
 export const pageFromPath = (path = location.pathname): Page => PAGES.find((p) => path.replace(/\/+$/, '') === `/${p.id}`)?.id ?? 'home'
 
-export const GoCtx = createContext<(p: Page) => void>(() => {})
+export const GoCtx = createContext<(p: Page) => Promise<void> | void>(() => {})
 export const useGo = () => useContext(GoCtx)

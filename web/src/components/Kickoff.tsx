@@ -7,18 +7,19 @@ import { toTop } from '@/lib/motion'
 // Tab change as a kick-off: a striped turf panel with the halfway line and centre circle sweeps across, the next tab's name sits
 // in the centre circle, a ball is played through from left to right, and the panel clears to reveal the new tab.
 export function useKickoff(start: Page, setPage: (p: Page) => void) {
-  const wipe = useRef<HTMLDivElement>(null), ball = useRef<HTMLDivElement>(null), busy = useRef(false), cur = useRef<Page>(start)
-  const [label, setLabel] = useState({ n: '00', t: 'Kick-off' })
+  const wipe = useRef<HTMLDivElement>(null), ball = useRef<HTMLDivElement>(null), busy = useRef(false), cur = useRef<Page>(start), boardQuery = useRef('')
+  const [label, setLabel] = useState({ n: '01', t: 'Overview' })
 
   const go = useCallback(async (p: Page, push = true) => {
     if (busy.current) return
     if (cur.current === p) { toTop(); return }
-    if (push) history.pushState(null, '', p === 'home' ? '/' : `/${p}${p === 'board' ? location.search : ''}`)
+    if (cur.current === 'home') boardQuery.current = location.search   // the board keeps its club/season/starter in the home URL
+    if (push) history.pushState(null, '', p === 'home' ? `/${boardQuery.current}` : `/${p}`)
     cur.current = p
     const swap = () => { setPage(p); toTop() }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !wipe.current || !ball.current) return swap()
     busy.current = true
-    const info = PAGES.find((x) => x.id === p); setLabel(info ? { n: info.n, t: info.title } : { n: '00', t: 'Kick-off' })
+    const info = PAGES.find((x) => x.id === p); setLabel(info ? { n: info.n, t: info.title } : { n: '01', t: 'Overview' })
     animate(ball.current, { x: ['-12vw', '112vw'], rotate: [0, 1080], duration: 1300, ease: 'inOutSine' })
     await animate(wipe.current, { x: ['-101%', '0%'], duration: 460, ease: 'inOutQuart' })
     swap()

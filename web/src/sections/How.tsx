@@ -23,7 +23,8 @@ export function How({ m }: { m: Metrics | null }) {
   return (
     <section id="how" className="relative px-5 py-24 md:px-8">
       <div className="mx-auto max-w-[1320px]">
-        <SectionHead n="02" kicker="How it works" title="Four steps, no guesswork." sub="Everything a list for season t uses was fitted on seasons up to t: style models, standardisation, archetypes, PageRank, taste and hazard." />
+        <SectionHead n="02" kicker="Pipeline" title="From public data to a ranked list." sub="Everything a list for season t uses was fitted on seasons up to t: style models, standardisation, archetypes, PageRank, taste and hazard."
+          takeaway="Seven public datasets → Spark Parquet lake → data mining → engine v2 → walk-forward check against real signings. No list ever sees data from after its own summer." />
         <ol ref={ref} className="grid gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-4">
           {steps.map(([t, d, k], i) => (
             <li key={t} className="reveal flex flex-col bg-pitch/85 p-6 backdrop-blur-sm">

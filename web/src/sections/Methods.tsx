@@ -1,6 +1,7 @@
 import type { Metrics } from '@/lib/data'
 import { useReveal } from '@/lib/motion'
 import { SectionHead } from '@/board/Board'
+import { ALGOS } from './How'
 
 type Row = Record<string, number | string | null>
 const TIER = ['#3cf08f', '#d4ff5a', '#f0b43c', '#ff6b6b', '#5fb3ff']
@@ -39,7 +40,8 @@ export function Methods({ m }: { m: Metrics | null }) {
   return (
     <section id="methods" className="relative px-5 py-24 md:px-8">
       <div ref={ref} className="mx-auto max-w-[1320px]">
-        <SectionHead n="04" kicker="Course map" title="Every topic, used for real." sub="Analysis and Systems of Big Data: each technique from the lectures and labs answers a question the engine actually has, and its result is shown, good or bad." />
+        <SectionHead n="04" kicker="Course topics" title="Where each topic is used." sub="Analysis and Systems of Big Data: each technique from the lectures and labs answers a question the engine actually has, and its result is shown, good or bad."
+          takeaway={`${ALGOS.length} techniques from the syllabus. Each card below names the course area, the algorithms, the question they answer in this project and the result, including the ones that did not help.`} />
         <div className="grid gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-2 xl:grid-cols-3">
           <Card area="Classification" algos="Decision tree (Gini, entropy, depth sweep, rules) · naive Bayes · k-NN · linear and RBF SVM · random forest · logistic regression · MLP · Spark LinearSVC and MLP"
             where={`Will a feeder be at an elite club next season? ${cl ? `${cl.rows.toLocaleString()} feeder-seasons, ${(cl.base_rate * 100).toFixed(1)}% positive, walk-forward 2020-2023.` : ''} Ranked by MCC because accuracy is near 0.9 for every model; tiers from Ward clustering of the metric profiles.`} wide>

@@ -43,6 +43,7 @@ export function Evidence({ m }: { m: Metrics | null }) {
   if (!m) return null
   const e = m.engine_v2; const t = e?.tests ?? {}
   const v1 = t['v2 vs Engine v1 (LambdaMART alone)']; const mv = t['v2 vs Highest market value']
+  const v2row = e?.table.find((r) => String(r.method).startsWith('Engine v2')); const pc = (v: unknown) => `${Math.round(Number(v) * 100)}%`
   const tr = m.translation; const psiTop = Object.entries(m.psi.by_feature).sort((a, b) => b[1] - a[1])[0]
   const cols: [string, string, (v: unknown) => string][] = [['method', 'Method', (v) => String(v)], ['median_rank', 'Median rank', f1], ['recall@10', 'Recall@10', f2], ['recall@25', 'Recall@25', f2], ['MRR', 'MRR', f2]]
   const notes = [
@@ -54,7 +55,8 @@ export function Evidence({ m }: { m: Metrics | null }) {
   return (
     <section id="evidence" className="relative px-5 py-24 md:px-8">
       <div ref={ref} className="mx-auto max-w-[1320px]">
-        <SectionHead n="03" kicker="Evidence" title="Checked against what clubs did." sub="Recall@10 is the share of real signings that appeared in the top 10 of the list made before the window opened. Bars are 95% bootstrap intervals over queries." />
+        <SectionHead n="03" kicker="Results" title="Does the list find the real signing?" sub="Recall@10 is the share of real signings that appeared in the top 10 of the list made before the window opened. Bars are 95% bootstrap intervals over queries."
+          takeaway={v2row && v1 && mv ? `Engine v2 has the real signing in its top 10 for ${pc(v2row['R@10'])} and in its top 25 for ${pc(v2row['R@25'])} of ${e?.queries} held-out replacements. That is significantly better than the learned ranker alone (recall@25 p = ${v1['R@25'][1].toFixed(3)}), but not proven better than simply ranking by market value (p = ${mv['R@10'][1].toFixed(2)}).` : undefined} />
         <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr]">
           <div className="reveal rounded-sm border border-line bg-pitch/80 p-6 backdrop-blur-sm">
             <h3 className="font-mono text-[12px] uppercase tracking-wider text-mute">Replacement queries 2020-2024 · {e?.queries} queries · recall@10</h3>
