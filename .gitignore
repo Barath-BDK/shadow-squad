@@ -1,5 +1,5 @@
 .venv/
-data/
+/data/
 __pycache__/
 .ipynb_checkpoints/
 spark-warehouse/
@@ -38,3 +38,9 @@ mid sem topics/
 report/endsem.*
 spark-warehouse/
 outputs/logs/*.log
+
+# website and local tools
+web/node_modules/
+web/dist/
+.vercel/
+tools/eval_pairs.parquet

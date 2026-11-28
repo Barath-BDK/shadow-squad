@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import numpy as np, pandas as pd, streamlit as st, matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-import engine as E, ga as GA
+import engine as E, ga as GA, viz
 from common import MID
 
 PITCH, TURF, CHALK, LINE, GOLD, MUTE = '#0f2a22', '#173b30', '#ece7da', '#2c5a4a', '#e0a43a', '#9db3a7'
@@ -38,8 +38,6 @@ h1, h2, h3, .disp {{ font-family: 'Barlow Condensed', sans-serif; letter-spacing
 </style>""")
 LGCOL = {'Premier League': '#8f6bd6', 'La Liga': '#e0733a', 'Bundesliga': '#d64545', 'Serie A': '#3f8fd1', 'Ligue 1': '#3fb58a'}
 L = E.L; qp = st.query_params
-WORD = {'sim_translated': 'his numbers, translated into this club, match the starter', 'traj_sim': 'his last seasons developed like the starter\'s', 'pipeline_rank': 'his club is a regular seller to bigger clubs', 'club_taste': 'the club has bought this type of player before',
-        'hazard': 'he is at the stage where players get bought', 'log_value': 'the market already rates him', 'value_gap': 'he is priced close to the starter', 'age_num': 'his age fits', 'composite_perf_index': 'his overall output is high for the position', 'pattern_match': 'his traits match what past signings at this position had'}
 
 
 @st.cache_resource
@@ -53,7 +51,7 @@ ini = lambda n: ''.join(w[0] for w in str(n).replace('-', ' ').split()[:2]).uppe
 eur = lambda v: '-' if pd.isna(v) else (f'EUR {v / 1e6:.1f}m' if v < 1e7 else f'EUR {v / 1e6:.0f}m')
 
 # ---------------- masthead and controls ----------------
-seasons = (['live'] if SQ is not None else []) + sorted(F.loc[F['elite_club'], 'yr'].unique().tolist(), reverse=True)
+seasons = (['live'] if SQ is not None else []) + sorted([y for y in F.loc[F['elite_club'], 'yr'].unique().tolist() if y >= min(k for k in models if k != 'all')], reverse=True)   # earlier seasons were in every model's training data
 c1, c2, c3 = st.columns([1.1, 1.4, 2.2]); season = pick('Season', seasons, 'season', lambda s: 'Now (after 2025-26)' if s == 'live' else f'{s}-{str(int(s) + 1)[2:]} (backtest)', c1); live = season == 'live'
 if live: clubs = sorted(SQ['club'].unique()); club = pick('Club', clubs, 'club', col=c2); squad = SQ[SQ['club'] == club].rename(columns={'name': 'player', 'age_today': 'age'}).copy(); squad['left'] = np.nan
 else:
@@ -71,13 +69,7 @@ def shortlist(live, club, season, sid):
     """One table for both modes: rank, interval, reasons, patterns, value, and the vectors the radar needs."""
     if live:
         q = SQ[(SQ['club'] == club) & (SQ['player_id'] == sid)]['qid'].iat[0]; X = SL[SL['qid'] == q].sort_values('rank').copy(); X['player'] = X['name']; X['squad'] = X['club']; X['comp'] = X['league']; X['age'] = X['age_today']; X['why'] = X['reasons']; X['patterns'] = ''; return X
-    r = F[(F['player_id'] == sid) & (F['yr'] == int(season))].iloc[0]; X = E.rank(lake, models, int(r['club_id']), int(season), int(sid), r['fine_pos'], top=10 ** 6); key = X['model_used'].iat[0]; m = models[int(key) if key != 'all' else 'all']
-    mr = np.stack([pd.Series(mm.predict(X[E.FEATS])).rank(ascending=False, method='min').to_numpy() for mm in m.ms], 1); X['rank'] = np.arange(1, len(X) + 1); X['rank_lo'] = np.quantile(mr, .1, axis=1).round().astype(int); X['rank_hi'] = np.quantile(mr, .9, axis=1).round().astype(int); X = X.head(15).copy()
-    import viz; ex = viz.explain(m, X[E.FEATS]); order = np.argsort(-ex.values, axis=1); why = []
-    for i in range(len(X)):
-        pos = [WORD[E.FEATS[j]] for j in order[i, :3] if ex.values[i, j] > 0]; neg = E.FEATS[order[i, -1]]; why.append((('Ranked here mainly because ' + ', and '.join(pos[:2]) + ('; also ' + pos[2] if len(pos) > 2 else '') + '.') if pos else 'No single score stands out.') + (f" Held back because {WORD[neg].replace('his ', 'his ').replace('matches', 'does not match').replace('match ', 'do not match ').replace(' is high', ' is not high').replace('fits', 'does not fit').replace('already rates', 'does not yet rate').replace(' is priced close', ' is not priced close').replace('is a regular', 'is not a regular').replace('has bought', 'has not bought').replace('is at the stage', 'is not yet at the stage').replace('developed like', 'did not develop like')}." if ex.values[i, order[i, -1]] < -0.05 else ''))
-    X['why'] = why; X['patterns'] = [f"Matches {int(a)} of the {int(b)} maximal trait profiles past signings at this position had: {c}" if pd.notna(a) and a > 0 else '' for a, b, c in zip(X.get('n_maximal_matched', np.nan), X.get('n_maximal_total', np.nan), X.get('maximal_matched', ''))]
-    X['age'] = X['age_num']; X['ref_value'] = X['S_value']; return X
+    r = F[(F['player_id'] == sid) & (F['yr'] == int(season))].iloc[0]; return viz.shortlist(lake, models, int(r['club_id']), int(season), int(sid), r['fine_pos'])
 X = shortlist(live, club, season, sid)
 
 
@@ -154,5 +146,5 @@ else:
         bud = st.slider('Budget, EUR million', min_value=int(np.ceil(lo)), max_value=int(np.ceil(hi)) + 1, value=int(np.clip(worth, np.ceil(lo), hi)), key='w_bud'); bits = int(np.ceil(np.log2(K)))
         ipick, iopt, ok = GA.squad_ilp(q, pr, pid, bud); best, bf, hist = GA.run(GA.squad_fitness(q, pr, pid, bud, bits), bits * len(lists), pop=60, gens=40, seed=42); gidx = np.minimum(GA.decode(best, len(lists), bits), K - 1); ar = np.arange(len(lists)); gq = q[ar, gidx].sum(); gcost = pr[ar, gidx].sum()
         a, b, c = st.columns(3); a.html(f'<div class="big">{gq / iopt:.0%}<small>of the best possible fit, reached by the genetic algorithm</small></div>'); b.html(f'<div class="big">EUR {gcost:.0f}m<small>spent of EUR {bud}m (optimum spends EUR {pr[ar, ipick].sum():.0f}m)</small></div>'); c.html(f'<div class="big">{int(np.argmax([h[0] for h in hist]))}<small>generations until the best squad appeared (of 40)</small></div>')
-        st.dataframe(pd.DataFrame({'replaces': [squad.loc[squad['player_id'] == i, 'player'].iat[0] for i in chosen], 'genetic algorithm': [l['player'].iat[k] for l, k in zip(lists, gidx)], 'GA price (EUR m)': pr[ar, gidx].round(1), 'exact optimum (ILP)': [l['player'].iat[k] for l, k in zip(lists, ipick)], 'ILP price (EUR m)': pr[ar, ipick].round(1)}), hide_index=True, alt='Replacement squad chosen by the genetic algorithm and by integer programming')
+        st.table(pd.DataFrame({'replaces': [squad.loc[squad['player_id'] == i, 'player'].iat[0] for i in chosen], 'genetic algorithm': [l['player'].iat[k] for l, k in zip(lists, gidx)], 'GA price (EUR m)': pr[ar, gidx].round(1), 'exact optimum (ILP)': [l['player'].iat[k] for l, k in zip(lists, ipick)], 'ILP price (EUR m)': pr[ar, ipick].round(1)}).set_index('replaces'))   # st.table: the canvas grid of st.dataframe garbled the custom font
         st.html('<div class="note">Each position has its best-ranked candidates. The genetic algorithm (60 squads, 40 generations, roulette selection, single-point crossover, mutation) searches for the set with the best summed fit inside the budget, never the same player twice. Integer programming gives the true optimum for comparison.</div>')

@@ -131,9 +131,20 @@ def walk_forward(pairs, feats, test_seasons=(2020, 2021, 2022, 2023, 2024), keep
 def load_models(path=None): return pickle.load(open(path or L('models.pkl'), 'rb'))
 
 
+BLEND = ('ltr', 'log_value', 'hazard')     # engine v2: equal-weight blend of within-query percentiles, fixed a priori (see tools/blend.py)
+
+
+def blend(X, ltr):
+    """Engine v2 score. On the 82 out-of-time replacement queries (2020-2024) the LambdaMART score alone loses to market value and to the hazard;
+    the equal blend of the three beats each of them (R@10 0.40 vs 0.31 / 0.37 / 0.39). Weights tuned walk-forward did worse (0.34): too few events per season to tune on."""
+    q = X['qid'] if 'qid' in X else pd.Series(0, index=X.index); cols = {'ltr': pd.Series(ltr, index=X.index), 'log_value': X['log_value'], 'hazard': X['hazard']}
+    return sum(cols[c].groupby(q).rank(pct=True).fillna(0.0) for c in BLEND) / len(BLEND)
+
+
 def rank(lake, models, C, t, S, P, top=25):
-    """Ranked replacement list for any (club, season, departing starter). Uses the model trained only on events before t when there is one."""
+    """Ranked replacement list for any (club, season, departing starter). Uses the model trained only on events before t when there is one;
+    seasons before the first test season (2017-2019) are scored by a model that saw them, so `out_of_time` is False there."""
     Q = pd.DataFrame([{'qid': f'{C}_{t}_{S}', 'C': C, 't': t, 'S': S, 'P': P}]); X = lake.pair_features(Q); years = [k for k in models if k != 'all']
     key = t if t in models else ('all' if t > max(years) else min(years))
-    X['score'] = models[key].predict(X[FEATS]); X['model_used'] = str(key); X['out_of_time'] = bool(key == t)
+    X['ltr'] = models[key].predict(X[FEATS]); X['score'] = blend(X, X['ltr']); X['model_used'] = str(key); X['out_of_time'] = bool(key == t or t > max(years))
     return X.sort_values('score', ascending=False).head(top).reset_index(drop=True)

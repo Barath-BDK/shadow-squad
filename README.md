@@ -36,6 +36,20 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 
 The whole run takes about 40 minutes on a laptop. Reruns give identical numbers.
 
+## Website (Vercel-ready, runs on localhost)
+
+`web/` is a static Vite + React site: a hero, the interactive board (squad pitch, shadow list, radar compare, genetic-algorithm budget rebuild that runs in the browser), the evidence and the course map. Every list is precomputed to `web/public/data/` by `tools/export_web.py`, so the site needs no Python server.
+
+```
+.venv/Scripts/python tools/export_web.py          # about 30 minutes; --metrics-only rewrites just the headline numbers
+cd web && npm install && npm run dev               # http://localhost:5173
+npm run build                                      # static output in web/dist; vercel.json is set up for `vercel deploy`
+```
+
+## Engine v2 and the audit
+
+`AUDIT.md` lists the flaws found and what was done. In short: the learned ranker alone lost to "highest market value" and to the move-up hazard, so engine v2 ranks by the equal blend of the three (`src/engine.py: blend`). `endsem_07_course_topics.py` adds the course topics the project had not used (classifier selection by MCC, Gower and HEOM, k-medoids, fuzzy c-means, k-prototypes, OPTICS, GA operator study) and runs from the shipped `lake/` tables only. `tests/test_engine_ga.py` checks the GA operators and the blend.
+
 ## Layout
 
 | Path | What it is |

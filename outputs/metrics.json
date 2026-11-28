@@ -6069,5 +6069,1074 @@
     }
    ]
   }
+ },
+ "phase7": {
+  "engine_v2": {
+   "queries": 82,
+   "weights_walk_forward": {
+    "2020": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "2021": [
+     0.3,
+     0.7,
+     0.0
+    ],
+    "2022": [
+     0.0,
+     0.4,
+     0.6
+    ],
+    "2023": [
+     0.2,
+     0.2,
+     0.6
+    ],
+    "2024": [
+     0.4,
+     0.2,
+     0.4
+    ]
+   },
+   "table": [
+    {
+     "method": "Engine v2 (equal blend)",
+     "n": 82,
+     "median_rank": 14.25,
+     "R@5": 0.2561,
+     "R@10": 0.4024,
+     "R@25": 0.7195,
+     "MRR": 0.1783
+    },
+    {
+     "method": "Engine v1 (LambdaMART alone)",
+     "n": 82,
+     "median_rank": 20.0,
+     "R@5": 0.1951,
+     "R@10": 0.3049,
+     "R@25": 0.5732,
+     "MRR": 0.1376
+    },
+    {
+     "method": "Highest market value",
+     "n": 82,
+     "median_rank": 15.25,
+     "R@5": 0.2561,
+     "R@10": 0.3659,
+     "R@25": 0.6707,
+     "MRR": 0.1727
+    },
+    {
+     "method": "Move-up hazard alone",
+     "n": 82,
+     "median_rank": 15.0,
+     "R@5": 0.2073,
+     "R@10": 0.3902,
+     "R@25": 0.6585,
+     "MRR": 0.1435
+    },
+    {
+     "method": "Blend, weights tuned walk-forward",
+     "n": 82,
+     "median_rank": 16.0,
+     "R@5": 0.2195,
+     "R@10": 0.3415,
+     "R@25": 0.6707,
+     "MRR": 0.1654
+    },
+    {
+     "method": "Best young performer",
+     "n": 82,
+     "median_rank": 28.75,
+     "R@5": 0.122,
+     "R@10": 0.2683,
+     "R@25": 0.4512,
+     "MRR": 0.1024
+    },
+    {
+     "method": "Raw cosine to the starter",
+     "n": 82,
+     "median_rank": 31.5,
+     "R@5": 0.1341,
+     "R@10": 0.2195,
+     "R@25": 0.4146,
+     "MRR": 0.1382
+    }
+   ],
+   "ci": {
+    "Engine v2 (equal blend)": {
+     "R@5_ci": [
+      0.159,
+      0.366
+     ],
+     "R@10_ci": [
+      0.305,
+      0.512
+     ],
+     "R@25_ci": [
+      0.61,
+      0.817
+     ]
+    },
+    "Engine v1 (LambdaMART alone)": {
+     "R@5_ci": [
+      0.11,
+      0.293
+     ],
+     "R@10_ci": [
+      0.207,
+      0.402
+     ],
+     "R@25_ci": [
+      0.463,
+      0.683
+     ]
+    },
+    "Highest market value": {
+     "R@5_ci": [
+      0.171,
+      0.354
+     ],
+     "R@10_ci": [
+      0.268,
+      0.476
+     ],
+     "R@25_ci": [
+      0.573,
+      0.768
+     ]
+    },
+    "Move-up hazard alone": {
+     "R@5_ci": [
+      0.122,
+      0.305
+     ],
+     "R@10_ci": [
+      0.293,
+      0.5
+     ],
+     "R@25_ci": [
+      0.549,
+      0.756
+     ]
+    },
+    "Blend, weights tuned walk-forward": {
+     "R@5_ci": [
+      0.134,
+      0.317
+     ],
+     "R@10_ci": [
+      0.244,
+      0.439
+     ],
+     "R@25_ci": [
+      0.561,
+      0.768
+     ]
+    },
+    "Best young performer": {
+     "R@5_ci": [
+      0.061,
+      0.195
+     ],
+     "R@10_ci": [
+      0.171,
+      0.366
+     ],
+     "R@25_ci": [
+      0.341,
+      0.561
+     ]
+    },
+    "Raw cosine to the starter": {
+     "R@5_ci": [
+      0.061,
+      0.207
+     ],
+     "R@10_ci": [
+      0.134,
+      0.317
+     ],
+     "R@25_ci": [
+      0.317,
+      0.524
+     ]
+    }
+   },
+   "tests": {
+    "v2 vs Engine v1 (LambdaMART alone)": {
+     "MRR": [
+      0.04076832303108732,
+      0.0798
+     ],
+     "R@10": [
+      0.0975609756097561,
+      0.0768
+     ],
+     "R@25": [
+      0.14634146341463414,
+      0.0069
+     ]
+    },
+    "v2 vs Highest market value": {
+     "MRR": [
+      0.005644088971025672,
+      0.8357
+     ],
+     "R@10": [
+      0.036585365853658534,
+      0.7106
+     ],
+     "R@25": [
+      0.04878048780487805,
+      0.4821
+     ]
+    },
+    "v2 vs Move-up hazard alone": {
+     "MRR": [
+      0.03488023687242136,
+      0.1566
+     ],
+     "R@10": [
+      0.012195121951219513,
+      1.0
+     ],
+     "R@25": [
+      0.06097560975609756,
+      0.3044
+     ]
+    }
+   },
+   "recall10_by_season": [
+    {
+     "t": 2020,
+     "Engine v2 (equal blend)": 0.5,
+     "Engine v1 (LambdaMART alone)": 0.3333,
+     "Highest market value": 0.3333,
+     "Move-up hazard alone": 0.3333
+    },
+    {
+     "t": 2021,
+     "Engine v2 (equal blend)": 0.3333,
+     "Engine v1 (LambdaMART alone)": 0.3333,
+     "Highest market value": 0.2667,
+     "Move-up hazard alone": 0.3333
+    },
+    {
+     "t": 2022,
+     "Engine v2 (equal blend)": 0.5294,
+     "Engine v1 (LambdaMART alone)": 0.4118,
+     "Highest market value": 0.4118,
+     "Move-up hazard alone": 0.4706
+    },
+    {
+     "t": 2023,
+     "Engine v2 (equal blend)": 0.25,
+     "Engine v1 (LambdaMART alone)": 0.15,
+     "Highest market value": 0.3,
+     "Move-up hazard alone": 0.15
+    },
+    {
+     "t": 2024,
+     "Engine v2 (equal blend)": 0.4583,
+     "Engine v1 (LambdaMART alone)": 0.3333,
+     "Highest market value": 0.4583,
+     "Move-up hazard alone": 0.5833
+    }
+   ]
+  },
+  "classifiers": {
+   "label": "feeder at t appears for an elite club at t+1 (proxy from the features table)",
+   "rows": 2738,
+   "base_rate": 0.06720233747260775,
+   "test_seasons": [
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "summary": [
+    {
+     "model": "Linear SVM, balanced",
+     "family": "SVM",
+     "accuracy": 0.8973,
+     "balanced_acc": 0.5829,
+     "macro_F1": 0.5863,
+     "MCC": 0.1757,
+     "ROC_AUC": 0.7003,
+     "avg_precision": 0.1885,
+     "fit_s": 0.0212,
+     "tier": 1
+    },
+    {
+     "model": "Logistic regression, unweighted",
+     "family": "Logistic regression",
+     "accuracy": 0.896,
+     "balanced_acc": 0.5791,
+     "macro_F1": 0.5817,
+     "MCC": 0.1663,
+     "ROC_AUC": 0.7075,
+     "avg_precision": 0.1891,
+     "fit_s": 0.0147,
+     "tier": 1
+    },
+    {
+     "model": "Logistic regression, balanced",
+     "family": "Logistic regression",
+     "accuracy": 0.896,
+     "balanced_acc": 0.5791,
+     "macro_F1": 0.5817,
+     "MCC": 0.1663,
+     "ROC_AUC": 0.7008,
+     "avg_precision": 0.1881,
+     "fit_s": 0.0192,
+     "tier": 1
+    },
+    {
+     "model": "Gaussian naive Bayes",
+     "family": "Gaussian naive Bayes",
+     "accuracy": 0.8906,
+     "balanced_acc": 0.5622,
+     "macro_F1": 0.5626,
+     "MCC": 0.1271,
+     "ROC_AUC": 0.6845,
+     "avg_precision": 0.1551,
+     "fit_s": 0.009,
+     "tier": 2
+    },
+    {
+     "model": "RBF SVM, C = 1, balanced",
+     "family": "SVM",
+     "accuracy": 0.8894,
+     "balanced_acc": 0.5534,
+     "macro_F1": 0.5555,
+     "MCC": 0.1132,
+     "ROC_AUC": 0.6473,
+     "avg_precision": 0.1502,
+     "fit_s": 0.1861,
+     "tier": 2
+    },
+    {
+     "model": "Decision tree, entropy, depth 4",
+     "family": "Decision tree",
+     "accuracy": 0.8894,
+     "balanced_acc": 0.5508,
+     "macro_F1": 0.5543,
+     "MCC": 0.1112,
+     "ROC_AUC": 0.6519,
+     "avg_precision": 0.1266,
+     "fit_s": 0.0263,
+     "tier": 2
+    },
+    {
+     "model": "Random forest, 300 trees",
+     "family": "Random forest",
+     "accuracy": 0.888,
+     "balanced_acc": 0.5514,
+     "macro_F1": 0.552,
+     "MCC": 0.106,
+     "ROC_AUC": 0.6716,
+     "avg_precision": 0.1659,
+     "fit_s": 0.8477,
+     "tier": 2
+    },
+    {
+     "model": "Decision tree, Gini, depth 4",
+     "family": "Decision tree",
+     "accuracy": 0.8882,
+     "balanced_acc": 0.546,
+     "macro_F1": 0.5492,
+     "MCC": 0.1009,
+     "ROC_AUC": 0.6474,
+     "avg_precision": 0.1185,
+     "fit_s": 0.043,
+     "tier": 2
+    },
+    {
+     "model": "Random forest, depth 6, balanced",
+     "family": "Random forest",
+     "accuracy": 0.887,
+     "balanced_acc": 0.5438,
+     "macro_F1": 0.5453,
+     "MCC": 0.0927,
+     "ROC_AUC": 0.6953,
+     "avg_precision": 0.1519,
+     "fit_s": 1.0437,
+     "tier": 2
+    },
+    {
+     "model": "RBF SVM, C = 10, balanced",
+     "family": "SVM",
+     "accuracy": 0.8869,
+     "balanced_acc": 0.5408,
+     "macro_F1": 0.5438,
+     "MCC": 0.0897,
+     "ROC_AUC": 0.6168,
+     "avg_precision": 0.1288,
+     "fit_s": 0.1277,
+     "tier": 2
+    },
+    {
+     "model": "k-NN, k = 75",
+     "family": "k-NN",
+     "accuracy": 0.8856,
+     "balanced_acc": 0.5428,
+     "macro_F1": 0.5423,
+     "MCC": 0.0863,
+     "ROC_AUC": 0.6391,
+     "avg_precision": 0.1333,
+     "fit_s": 0.0215,
+     "tier": 2
+    },
+    {
+     "model": "Random forest, 300, balanced",
+     "family": "Random forest",
+     "accuracy": 0.8855,
+     "balanced_acc": 0.5394,
+     "macro_F1": 0.5405,
+     "MCC": 0.0826,
+     "ROC_AUC": 0.6855,
+     "avg_precision": 0.1489,
+     "fit_s": 1.1206,
+     "tier": 2
+    },
+    {
+     "model": "Decision tree, unpruned",
+     "family": "Decision tree",
+     "accuracy": 0.8832,
+     "balanced_acc": 0.5274,
+     "macro_F1": 0.5289,
+     "MCC": 0.0597,
+     "ROC_AUC": 0.5224,
+     "avg_precision": 0.0792,
+     "fit_s": 0.0358,
+     "tier": 3
+    },
+    {
+     "model": "Decision tree, Gini, depth 8",
+     "family": "Decision tree",
+     "accuracy": 0.8807,
+     "balanced_acc": 0.5176,
+     "macro_F1": 0.5189,
+     "MCC": 0.0398,
+     "ROC_AUC": 0.5755,
+     "avg_precision": 0.1087,
+     "fit_s": 0.026,
+     "tier": 3
+    },
+    {
+     "model": "k-NN, k = 25, distance-weighted",
+     "family": "k-NN",
+     "accuracy": 0.8794,
+     "balanced_acc": 0.5148,
+     "macro_F1": 0.5147,
+     "MCC": 0.0309,
+     "ROC_AUC": 0.6289,
+     "avg_precision": 0.1216,
+     "fit_s": 0.0174,
+     "tier": 3
+    },
+    {
+     "model": "k-NN, k = 5",
+     "family": "k-NN",
+     "accuracy": 0.8781,
+     "balanced_acc": 0.5119,
+     "macro_F1": 0.5107,
+     "MCC": 0.0228,
+     "ROC_AUC": 0.5763,
+     "avg_precision": 0.0922,
+     "fit_s": 0.0328,
+     "tier": 3
+    },
+    {
+     "model": "MLP (32, 16)",
+     "family": "MLP",
+     "accuracy": 0.8755,
+     "balanced_acc": 0.4988,
+     "macro_F1": 0.4987,
+     "MCC": -0.0015,
+     "ROC_AUC": 0.5443,
+     "avg_precision": 0.0933,
+     "fit_s": 0.0935,
+     "tier": 3
+    }
+   ],
+   "k_tiers": 3,
+   "silhouette": {
+    "2": 0.5526736535961578,
+    "3": 0.6216056230963001,
+    "4": 0.5366761092841795,
+    "5": 0.39993905225984205
+   },
+   "kmeans_ari": 1.0,
+   "best_by_family": [
+    {
+     "family": "SVM",
+     "model": "Linear SVM, balanced",
+     "MCC": 0.1757,
+     "ROC_AUC": 0.7003
+    },
+    {
+     "family": "Logistic regression",
+     "model": "Logistic regression, unweighted",
+     "MCC": 0.1663,
+     "ROC_AUC": 0.7075
+    },
+    {
+     "family": "Gaussian naive Bayes",
+     "model": "Gaussian naive Bayes",
+     "MCC": 0.1271,
+     "ROC_AUC": 0.6845
+    },
+    {
+     "family": "Decision tree",
+     "model": "Decision tree, entropy, depth 4",
+     "MCC": 0.1112,
+     "ROC_AUC": 0.6519
+    },
+    {
+     "family": "Random forest",
+     "model": "Random forest, 300 trees",
+     "MCC": 0.106,
+     "ROC_AUC": 0.6716
+    },
+    {
+     "family": "k-NN",
+     "model": "k-NN, k = 75",
+     "MCC": 0.0863,
+     "ROC_AUC": 0.6391
+    },
+    {
+     "family": "MLP",
+     "model": "MLP (32, 16)",
+     "MCC": -0.0015,
+     "ROC_AUC": 0.5443
+    }
+   ],
+   "depth_sweep": [
+    {
+     "criterion": "gini",
+     "depth": 1,
+     "leaves": 2,
+     "MCC": 0.0394,
+     "ROC_AUC": 0.5407
+    },
+    {
+     "criterion": "gini",
+     "depth": 2,
+     "leaves": 4,
+     "MCC": 0.0781,
+     "ROC_AUC": 0.5863
+    },
+    {
+     "criterion": "gini",
+     "depth": 3,
+     "leaves": 8,
+     "MCC": 0.0781,
+     "ROC_AUC": 0.6255
+    },
+    {
+     "criterion": "gini",
+     "depth": 4,
+     "leaves": 13,
+     "MCC": 0.0781,
+     "ROC_AUC": 0.6381
+    },
+    {
+     "criterion": "gini",
+     "depth": 5,
+     "leaves": 20,
+     "MCC": 0.0394,
+     "ROC_AUC": 0.5998
+    },
+    {
+     "criterion": "gini",
+     "depth": 6,
+     "leaves": 31,
+     "MCC": 0.0394,
+     "ROC_AUC": 0.5892
+    },
+    {
+     "criterion": "gini",
+     "depth": 8,
+     "leaves": 59,
+     "MCC": 0.1168,
+     "ROC_AUC": 0.5677
+    },
+    {
+     "criterion": "gini",
+     "depth": 10,
+     "leaves": 87,
+     "MCC": -0.038,
+     "ROC_AUC": 0.5329
+    },
+    {
+     "criterion": "gini",
+     "depth": 14,
+     "leaves": 141,
+     "MCC": 0.0007,
+     "ROC_AUC": 0.5235
+    },
+    {
+     "criterion": "gini",
+     "depth": "none",
+     "leaves": 245,
+     "MCC": 0.1168,
+     "ROC_AUC": 0.5431
+    },
+    {
+     "criterion": "entropy",
+     "depth": 1,
+     "leaves": 2,
+     "MCC": 0.0394,
+     "ROC_AUC": 0.5407
+    },
+    {
+     "criterion": "entropy",
+     "depth": 2,
+     "leaves": 4,
+     "MCC": 0.0781,
+     "ROC_AUC": 0.5863
+    },
+    {
+     "criterion": "entropy",
+     "depth": 3,
+     "leaves": 8,
+     "MCC": 0.0781,
+     "ROC_AUC": 0.6084
+    },
+    {
+     "criterion": "entropy",
+     "depth": 4,
+     "leaves": 12,
+     "MCC": 0.0781,
+     "ROC_AUC": 0.6286
+    },
+    {
+     "criterion": "entropy",
+     "depth": 5,
+     "leaves": 17,
+     "MCC": 0.0781,
+     "ROC_AUC": 0.6406
+    },
+    {
+     "criterion": "entropy",
+     "depth": 6,
+     "leaves": 23,
+     "MCC": 0.0781,
+     "ROC_AUC": 0.579
+    },
+    {
+     "criterion": "entropy",
+     "depth": 8,
+     "leaves": 41,
+     "MCC": 0.0394,
+     "ROC_AUC": 0.5734
+    },
+    {
+     "criterion": "entropy",
+     "depth": 10,
+     "leaves": 64,
+     "MCC": 0.0007,
+     "ROC_AUC": 0.5902
+    },
+    {
+     "criterion": "entropy",
+     "depth": 14,
+     "leaves": 123,
+     "MCC": 0.1168,
+     "ROC_AUC": 0.6242
+    },
+    {
+     "criterion": "entropy",
+     "depth": "none",
+     "leaves": 187,
+     "MCC": 0.0781,
+     "ROC_AUC": 0.5496
+    }
+   ],
+   "rules_depth3_entropy": "|--- min_num <= 2565.50\n|   |--- z_take_on <= 0.46\n|   |   |--- z_aer_won <= 0.52\n|   |   |   |--- class: 0\n|   |   |--- z_aer_won >  0.52\n|   |   |   |--- class: 1\n|   |--- z_take_on >  0.46\n|   |   |--- min_num <= 997.50\n|   |   |   |--- class: 0\n|   |   |--- min_num >  997.50\n|   |   |   |--- class: 1\n|--- min_num >  2565.50\n|   |--- z_prgc <= -0.33\n|   |   |--- z_int <= -0.24\n|   |   |   |--- class: 0\n|   |   |--- z_int >  -0.24\n|   |   |   |--- class: 1\n|   |--- z_prgc >  -0.33\n|   |   |--- z_blocks <= -1.19\n|   |   |   |--- class: 0\n|   |   |--- z_blocks >  -1.19\n|   |   |   |--- class: 1\n"
+  },
+  "similarity": [
+   {
+    "method": "Engine v2",
+    "n": 82,
+    "median_rank": 14.25,
+    "R@5": 0.2561,
+    "R@10": 0.4024,
+    "R@25": 0.7195,
+    "MRR": 0.1783
+   },
+   {
+    "method": "Translated cosine (engine feature)",
+    "n": 82,
+    "median_rank": 32.5,
+    "R@5": 0.1585,
+    "R@10": 0.2317,
+    "R@25": 0.3902,
+    "MRR": 0.1184
+   },
+   {
+    "method": "Cosine (z-scores)",
+    "n": 82,
+    "median_rank": 39.5,
+    "R@5": 0.1585,
+    "R@10": 0.2073,
+    "R@25": 0.3902,
+    "MRR": 0.1174
+   },
+   {
+    "method": "Euclidean (z-scores)",
+    "n": 82,
+    "median_rank": 35.5,
+    "R@5": 0.1463,
+    "R@10": 0.2073,
+    "R@25": 0.4146,
+    "MRR": 0.1117
+   },
+   {
+    "method": "Manhattan (z-scores)",
+    "n": 82,
+    "median_rank": 36.0,
+    "R@5": 0.1341,
+    "R@10": 0.2195,
+    "R@25": 0.3902,
+    "MRR": 0.1094
+   },
+   {
+    "method": "Gower (mixed)",
+    "n": 82,
+    "median_rank": 29.5,
+    "R@5": 0.122,
+    "R@10": 0.2195,
+    "R@25": 0.4756,
+    "MRR": 0.0961
+   },
+   {
+    "method": "Pearson (z-scores)",
+    "n": 82,
+    "median_rank": 38.5,
+    "R@5": 0.1098,
+    "R@10": 0.1951,
+    "R@25": 0.3659,
+    "MRR": 0.0918
+   },
+   {
+    "method": "HEOM (mixed)",
+    "n": 82,
+    "median_rank": 38.0,
+    "R@5": 0.1098,
+    "R@10": 0.2073,
+    "R@25": 0.3659,
+    "MRR": 0.0788
+   },
+   {
+    "method": "Jaccard (traits)",
+    "n": 82,
+    "median_rank": 34.0,
+    "R@5": 0.0854,
+    "R@10": 0.1707,
+    "R@25": 0.3659,
+    "MRR": 0.0684
+   },
+   {
+    "method": "Simple matching (traits)",
+    "n": 82,
+    "median_rank": 46.75,
+    "R@5": 0.1098,
+    "R@10": 0.1341,
+    "R@25": 0.2439,
+    "MRR": 0.0601
+   }
+  ],
+  "clustering": {
+   "season": 2023,
+   "position": "CB",
+   "players": 345,
+   "k": 4,
+   "pca_variance": 0.6765187519378308,
+   "dbscan_eps": 2.4494384017425697,
+   "table": [
+    {
+     "algorithm": "k-means",
+     "clusters": 4,
+     "noise_share": 0.0,
+     "silhouette": 0.1877,
+     "davies_bouldin": 1.4507,
+     "ARI_vs_archetypes": 0.2742,
+     "seconds": 0.0622
+    },
+    {
+     "algorithm": "Ward (hierarchical)",
+     "clusters": 4,
+     "noise_share": 0.0,
+     "silhouette": 0.1267,
+     "davies_bouldin": 2.0516,
+     "ARI_vs_archetypes": 0.2325,
+     "seconds": 0.002
+    },
+    {
+     "algorithm": "Gaussian mixture",
+     "clusters": 4,
+     "noise_share": 0.0,
+     "silhouette": 0.0972,
+     "davies_bouldin": 2.1759,
+     "ARI_vs_archetypes": 0.1695,
+     "seconds": 0.1599
+    },
+    {
+     "algorithm": "k-medoids",
+     "clusters": 4,
+     "noise_share": 0.0,
+     "silhouette": 0.1405,
+     "davies_bouldin": 1.5797,
+     "ARI_vs_archetypes": 0.3503,
+     "seconds": 0.016
+    },
+    {
+     "algorithm": "Fuzzy c-means",
+     "clusters": 4,
+     "noise_share": 0.0,
+     "silhouette": 0.1801,
+     "davies_bouldin": 1.5039,
+     "ARI_vs_archetypes": 0.2683,
+     "seconds": 0.0465
+    },
+    {
+     "algorithm": "k-prototypes",
+     "clusters": 4,
+     "noise_share": 0.0,
+     "silhouette": 0.1874,
+     "davies_bouldin": 1.4515,
+     "ARI_vs_archetypes": 0.2802,
+     "seconds": 0.9106
+    },
+    {
+     "algorithm": "DBSCAN",
+     "clusters": 1,
+     "noise_share": 0.0203,
+     "silhouette": NaN,
+     "davies_bouldin": NaN,
+     "ARI_vs_archetypes": NaN,
+     "seconds": 0.004
+    },
+    {
+     "algorithm": "OPTICS",
+     "clusters": 1,
+     "noise_share": 0.9652,
+     "silhouette": NaN,
+     "davies_bouldin": NaN,
+     "ARI_vs_archetypes": NaN,
+     "seconds": 0.3926
+    },
+    {
+     "algorithm": "HDBSCAN",
+     "clusters": 0,
+     "noise_share": 1.0,
+     "silhouette": NaN,
+     "davies_bouldin": NaN,
+     "ARI_vs_archetypes": NaN,
+     "seconds": 0.0046
+    }
+   ],
+   "fcm_hybrid_share_0.6": 0.3565217391304348
+  },
+  "ga_operators": {
+   "instances": 24,
+   "seeds": 10,
+   "pop": 60,
+   "gens": 40,
+   "grid": [
+    {
+     "selection": "roulette",
+     "crossover": "one-point",
+     "elitism": 0,
+     "success": 0.7083,
+     "mean_quality_vs_opt": 0.9868,
+     "median_gen_to_opt": 13.0
+    },
+    {
+     "selection": "roulette",
+     "crossover": "one-point",
+     "elitism": 2,
+     "success": 0.9458,
+     "mean_quality_vs_opt": 0.9934,
+     "median_gen_to_opt": 10.0
+    },
+    {
+     "selection": "roulette",
+     "crossover": "two-point",
+     "elitism": 0,
+     "success": 0.7708,
+     "mean_quality_vs_opt": 0.9911,
+     "median_gen_to_opt": 12.0
+    },
+    {
+     "selection": "roulette",
+     "crossover": "two-point",
+     "elitism": 2,
+     "success": 0.9208,
+     "mean_quality_vs_opt": 0.9957,
+     "median_gen_to_opt": 9.0
+    },
+    {
+     "selection": "roulette",
+     "crossover": "uniform",
+     "elitism": 0,
+     "success": 0.7542,
+     "mean_quality_vs_opt": 0.9886,
+     "median_gen_to_opt": 13.0
+    },
+    {
+     "selection": "roulette",
+     "crossover": "uniform",
+     "elitism": 2,
+     "success": 0.9458,
+     "mean_quality_vs_opt": 0.9961,
+     "median_gen_to_opt": 11.0
+    },
+    {
+     "selection": "rank",
+     "crossover": "one-point",
+     "elitism": 0,
+     "success": 0.9708,
+     "mean_quality_vs_opt": 0.9991,
+     "median_gen_to_opt": 9.0
+    },
+    {
+     "selection": "rank",
+     "crossover": "one-point",
+     "elitism": 2,
+     "success": 0.975,
+     "mean_quality_vs_opt": 0.9989,
+     "median_gen_to_opt": 7.0
+    },
+    {
+     "selection": "rank",
+     "crossover": "two-point",
+     "elitism": 0,
+     "success": 0.95,
+     "mean_quality_vs_opt": 0.9979,
+     "median_gen_to_opt": 9.0
+    },
+    {
+     "selection": "rank",
+     "crossover": "two-point",
+     "elitism": 2,
+     "success": 0.9708,
+     "mean_quality_vs_opt": 0.9977,
+     "median_gen_to_opt": 7.0
+    },
+    {
+     "selection": "rank",
+     "crossover": "uniform",
+     "elitism": 0,
+     "success": 0.9125,
+     "mean_quality_vs_opt": 0.9938,
+     "median_gen_to_opt": 9.0
+    },
+    {
+     "selection": "rank",
+     "crossover": "uniform",
+     "elitism": 2,
+     "success": 0.9583,
+     "mean_quality_vs_opt": 0.9979,
+     "median_gen_to_opt": 7.0
+    },
+    {
+     "selection": "tournament",
+     "crossover": "one-point",
+     "elitism": 0,
+     "success": 0.9583,
+     "mean_quality_vs_opt": 0.9978,
+     "median_gen_to_opt": 6.0
+    },
+    {
+     "selection": "tournament",
+     "crossover": "one-point",
+     "elitism": 2,
+     "success": 0.9708,
+     "mean_quality_vs_opt": 0.9969,
+     "median_gen_to_opt": 6.0
+    },
+    {
+     "selection": "tournament",
+     "crossover": "two-point",
+     "elitism": 0,
+     "success": 0.9542,
+     "mean_quality_vs_opt": 0.9976,
+     "median_gen_to_opt": 5.0
+    },
+    {
+     "selection": "tournament",
+     "crossover": "two-point",
+     "elitism": 2,
+     "success": 0.9542,
+     "mean_quality_vs_opt": 0.9952,
+     "median_gen_to_opt": 5.0
+    },
+    {
+     "selection": "tournament",
+     "crossover": "uniform",
+     "elitism": 0,
+     "success": 0.9042,
+     "mean_quality_vs_opt": 0.9929,
+     "median_gen_to_opt": 5.0
+    },
+    {
+     "selection": "tournament",
+     "crossover": "uniform",
+     "elitism": 2,
+     "success": 0.9333,
+     "mean_quality_vs_opt": 0.9948,
+     "median_gen_to_opt": 5.0
+    }
+   ],
+   "mutation": [
+    {
+     "mutation_rate": 0.0,
+     "success": 0.6583,
+     "mean_quality_vs_opt": 0.9707,
+     "median_gen_to_opt": 4.0
+    },
+    {
+     "mutation_rate": 0.0417,
+     "success": 0.875,
+     "mean_quality_vs_opt": 0.9881,
+     "median_gen_to_opt": 4.0
+    },
+    {
+     "mutation_rate": 0.0833,
+     "success": 0.9333,
+     "mean_quality_vs_opt": 0.9948,
+     "median_gen_to_opt": 5.0
+    },
+    {
+     "mutation_rate": 0.15,
+     "success": 0.975,
+     "mean_quality_vs_opt": 0.9991,
+     "median_gen_to_opt": 6.0
+    },
+    {
+     "mutation_rate": 0.3,
+     "success": 0.8875,
+     "mean_quality_vs_opt": 0.9953,
+     "median_gen_to_opt": 15.0
+    }
+   ],
+   "random_search": {
+    "success": 0.5541666666666667,
+    "mean_quality_vs_opt": 0.9833367126977052
+   },
+   "search_space": 4096,
+   "evaluations": 2460
+  },
+  "runtime_s": {
+   "load lake and score the 82 out-of-time queries": 5.77,
+   "17 classifiers x 4 walk-forward seasons": 15.49,
+   "GA operator grid": 116.14
+  }
  }
 }

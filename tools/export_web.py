@@ -1,0 +1,87 @@
+"""Precompute everything the website shows into static JSON (web/public/data). The site is then plain files: no Python at request time.
+Run: .venv/Scripts/python tools/export_web.py   (about 15 minutes; backtest lists for every elite club, 2020-2024, every starter)"""
+import sys, os, json, re, time, unicodedata; sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+import numpy as np, pandas as pd
+import engine as E, viz
+from common import ROOT, MID
+
+OUT = os.path.join(ROOT, 'web', 'public', 'data'); os.makedirs(f'{OUT}/live', exist_ok=True); os.makedirs(f'{OUT}/backtest', exist_ok=True)
+slug = lambda s: re.sub(r'[^a-z0-9]+', '-', ''.join(c for c in unicodedata.normalize('NFKD', str(s).lower()) if not unicodedata.combining(c))).strip('-')
+def num(v, d=1):
+    return None if v is None or (isinstance(v, float) and not np.isfinite(v)) or pd.isna(v) else round(float(v), d)
+def clean(o):      # browsers reject the NaN that json.dump writes
+    if isinstance(o, dict): return {k: clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)): return [clean(v) for v in o]
+    if isinstance(o, float) and not np.isfinite(o): return None
+    return o
+def dump(path, obj):
+    with open(path, 'w', encoding='utf-8') as f: json.dump(clean(obj), f, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+
+VH = pd.read_parquet(E.L('value_history.parquet')); VH['y'] = VH['date'].dt.year + (VH['date'].dt.month - 1) / 12
+VHG = {pid: g.sort_values('date') for pid, g in VH.groupby('player_id')}
+def spark(pid):
+    g = VHG.get(int(pid))
+    if g is None or len(g) < 3: return None
+    g = g.groupby(g['date'].dt.year).last()      # one point per year keeps the files small
+    return [[round(float(a), 2), int(b)] for a, b in zip(g['y'], g['value'])]
+
+def export_lists():
+    """Live and backtest club files (the slow part) and the index of clubs."""
+    SQ = pd.read_parquet(E.L('live_squads.parquet')); SL = pd.read_parquet(E.L('live_shortlists.parquet')); ZL = [c for c in SL.columns if c.startswith('z_')]
+    live_idx = []
+    for club, sq in SQ.groupby('club'):
+        lists = {}
+        for r in sq.itertuples():
+            X = SL[SL['qid'] == r.qid].sort_values('rank')
+            lists[str(r.player_id)] = [{'id': int(c.player_id), 'name': c.name, 'club': c.club, 'league': c.league, 'pos': c.fine_pos, 'age': num(c.age_today), 'value': num(c.value, 0), 'rank': int(c.rank), 'lo': int(c.rank_lo), 'hi': int(c.rank_hi),
+                                         'why': c.reasons, 'contract': None if pd.isna(c.contract_until) else str(c.contract_until)[:10], 'minutes': num(c.minutes, 0), 'composite': num(c.composite), 'z': [num(getattr(c, z), 2) for z in ZL], 'spark': spark(c.player_id)} for c in X.itertuples()]
+        squad = [{'id': int(r.player_id), 'name': r.name, 'pos': r.fine_pos, 'age': num(r.age_today), 'minutes': num(r.minutes, 0), 'value': num(r.value, 0), 'risk': num(r.risk, 3), 'contract': None if pd.isna(r.contract_until) else str(r.contract_until)[:10],
+                  'composite': num(r.composite), 'z': [num(getattr(r, z), 2) for z in ZL], 'spark': spark(r.player_id)} for r in sq.sort_values('minutes', ascending=False).itertuples()]
+        s = slug(club); live_idx.append({'slug': s, 'club': club, 'league': sq['league'].iat[0]})
+        dump(f'{OUT}/live/{s}.json', {'mode': 'live', 'club': club, 'league': sq['league'].iat[0], 'zlabels': [z[2:] for z in ZL], 'squad': squad, 'lists': lists})
+    print('live clubs', len(live_idx))
+
+    # backtest
+    lake = E.Lake(); models = E.load_models(); F = lake.F; EV = pd.read_parquet(E.L('replacement_events')); first = min(k for k in models if k != 'all')
+    bt_idx = {}; t0 = time.time(); n = 0
+    for t in sorted(y for y in F.loc[F['elite_club'], 'yr'].unique() if y >= first):
+        os.makedirs(f'{OUT}/backtest/{t}', exist_ok=True); s_ = F[F['elite_club'] & (F['yr'] == t) & (F['min_num'] >= MID['ELITE_MIN_MIN'])]; bt_idx[int(t)] = []
+        for club, sq in s_.groupby('squad'):
+            sq = sq.sort_values('min_num', ascending=False).head(14); ev = EV[(EV['t'] == t) & (EV['C'] == int(sq['club_id'].iat[0]))]; gone = set(ev['S']); lists = {}
+            for r in sq.itertuples():
+                X = viz.shortlist(lake, models, int(r.club_id), int(t), int(r.player_id), r.fine_pos); si = lake.idx[(int(r.player_id), int(t))]; zs = lake.zraw(lake.RAWV[[si]], [r.fine_pos], t)[0]
+                rows = []
+                for c in X.itertuples():
+                    xi = lake.idx[(int(c.player_id), int(t))]; zr = lake.zraw(lake.RAWV[[xi]], [r.fine_pos], t)[0]; ztr = lake.zraw(np.array([[getattr(c, 'tr_' + m) for m in E.MET]], float), [r.fine_pos], t)[0]
+                    rows.append({'id': int(c.player_id), 'name': c.player, 'club': c.squad, 'league': c.comp, 'pos': c.fine_pos, 'age': num(c.age), 'value': num(c.value, 0), 'rank': int(c.rank), 'lo': int(c.rank_lo), 'hi': int(c.rank_hi),
+                                 'why': c.why, 'patterns': c.patterns or None, 'parts': {k: num(getattr(c, 'pct_' + k), 3) for k in E.BLEND}, 'minutes': num(c.min_num, 0), 'composite': num(c.composite_perf_index),
+                                 'z': [num(v, 2) for v in np.clip(zr, -3, 3)], 'zt': [num(v, 2) for v in np.clip(ztr, -3, 3)], 'spark': spark(c.player_id), 'signed': bool(((ev['S'] == r.player_id) & (ev['N'] == c.player_id)).any())})
+                real = [{'id': int(e.N), 'name': e.N_name, 'from': e.N_from, 'fee': num(e.fee, 0), 'in_pool': bool(e.N_in_pool), 'rank': next((int(x['rank']) for x in rows if x['id'] == int(e.N)), None) if e.N_in_pool else None} for e in ev[ev['S'] == r.player_id].itertuples()]
+                if real and any(x['rank'] is None and x['in_pool'] for x in real):      # signing ranked outside the top 15: look up his full rank
+                    full = E.rank(lake, models, int(r.club_id), int(t), int(r.player_id), r.fine_pos, top=10 ** 6)
+                    for x in real:
+                        if x['rank'] is None and x['in_pool']: hit = np.flatnonzero(full['player_id'].to_numpy() == x['id']); x['rank'] = int(hit[0]) + 1 if len(hit) else None; x['pool'] = len(full)
+                lists[str(r.player_id)] = {'cands': rows, 'real': real, 'z': [num(v, 2) for v in np.clip(zs, -3, 3)]}
+                n += 1
+            squad = [{'id': int(r.player_id), 'name': r.player, 'pos': r.fine_pos, 'age': num(r.age_num), 'minutes': num(r.min_num, 0), 'value': num(r.value, 0), 'left': bool(r.player_id in gone), 'risk': 1.0 if r.player_id in gone else 0.0,
+                      'composite': num(r.composite_perf_index), 'spark': spark(r.player_id)} for r in sq.itertuples()]
+            s = slug(club); bt_idx[int(t)].append({'slug': s, 'club': club, 'league': sq['comp'].iat[0], 'events': int(len(gone))})
+            dump(f'{OUT}/backtest/{t}/{s}.json', {'mode': 'backtest', 'season': int(t), 'club': club, 'league': sq['comp'].iat[0], 'zlabels': E.MET, 'squad': squad, 'lists': lists, 'model': f'trained on summers before {t + 1}'})
+        print(f'{t}: {len(bt_idx[int(t)])} clubs, {n} lists so far, {time.time() - t0:.0f} s', flush=True)
+    dump(f'{OUT}/index.json', {'live': sorted(live_idx, key=lambda d: (d['league'], d['club'])), 'backtest': {k: sorted(v, key=lambda d: (d['league'], d['club'])) for k, v in bt_idx.items()}, 'generated': time.strftime('%Y-%m-%d')})
+    print('done', n, 'lists', round(time.time() - t0), 's')
+
+
+# ---------------- headline numbers and methods (read from outputs/metrics.json, never typed) ----------------
+def export_metrics():
+    M = json.load(open(f'{ROOT}/outputs/metrics.json')); master = pd.read_csv(f'{ROOT}/outputs/master_results.csv', encoding='utf-8-sig')
+    dump(f'{OUT}/metrics.json', {'engine_v2': M.get('phase7', {}).get('engine_v2'), 'classifiers': M.get('phase7', {}).get('classifiers'), 'similarity': M.get('phase7', {}).get('similarity'), 'clustering': M.get('phase7', {}).get('clustering'),
+                                 'ga_operators': M.get('phase7', {}).get('ga_operators'), 'live_backtest': M['live']['backtest']['table'], 'live_queries': M['live']['backtest']['test_queries'], 'summer_2026': M['live']['summer_2026']['table'],
+                                 'summer_2026_n': M['live']['summer_2026']['queries'], 'psi': M['live']['psi'], 'master': master[['method', 'median_rank', 'recall@5', 'recall@10', 'recall@25', 'recall@50', 'MRR']].round(4).to_dict('records'),
+                                 'lake': {k: M['phase1'][k] for k in ('lake_rows', 'match_rate_900', 'player_seasons', 'seasons')}, 'live_data': {k: M['live']['data'][k] for k in ('player_seasons', 'seasons', 'events', 'signings')},
+                                 'portfolio': M['phase4b']['A']['portfolios'], 'translation': {**M['phase4']['translation']['mean_scaled_mae'], 'movers': M['phase4']['translation']['movers']}})
+
+
+if __name__ == '__main__':
+    if '--metrics-only' not in sys.argv: export_lists()
+    export_metrics()
