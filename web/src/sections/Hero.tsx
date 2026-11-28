@@ -2,26 +2,34 @@ import { useEffect, useRef } from 'react'
 import { animate, stagger } from 'animejs'
 import { NumberTicker } from '@/components/ui/number-ticker'
 import { AnimatedShinyText } from '@/components/ui/animated-shiny-text'
-import { scrollToId } from '@/lib/motion'
+import { Ball } from '@/components/Ball'
+import { PAGES, useGo, type Page } from '@/lib/nav'
 import type { Index, Metrics } from '@/lib/data'
 
 const LINES = [['WHO', 'LEAVES.'], ['WHO', 'REPLACES'], ['THEM.']]
 
-export function Nav() {
-  const go = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); scrollToId(id) }
+// Links keep real hrefs (open in a new tab works); a plain click goes through the kick-off transition instead.
+export function TabLink({ to, className, children, ...rest }: { to: Page; className?: string; children: React.ReactNode } & React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+  const go = useGo()
+  const click = (e: React.MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(to) }
+  return <a href={to === 'home' ? '/' : `/${to}`} onClick={click} className={className} {...rest}>{children}</a>
+}
+
+export function Nav({ page }: { page: Page }) {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-pitch/70 backdrop-blur-md">
       <nav className="mx-auto flex h-14 max-w-[1320px] items-center gap-8 px-5 md:px-8" aria-label="Main">
-        <a href="#top" onClick={go('top')} className="flex items-center gap-2 font-mono text-[13px] font-medium tracking-tight text-chalk">
-          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden><rect x="1" y="1" width="16" height="16" fill="none" stroke="#3cf08f" strokeWidth="1.4" /><circle cx="9" cy="9" r="3" fill="#3cf08f" /><line x1="1" y1="9" x2="17" y2="9" stroke="#3cf08f" strokeWidth="1" /></svg>
-          shadow<span className="text-signal">squad</span><span className="animate-pulse text-signal">_</span>
-        </a>
-        <div className="ml-auto hidden items-center gap-7 font-mono text-[12.5px] text-mute md:flex">
-          {[['board', 'Board'], ['how', 'How it works'], ['evidence', 'Evidence'], ['methods', 'Course map']].map(([id, l]) => (
-            <a key={id} href={`#${id}`} onClick={go(id)} className="transition-colors hover:text-chalk">{l}</a>
+        <TabLink to="home" className="group flex items-center gap-2 font-mono text-[13px] font-medium tracking-tight text-chalk" aria-label="Shadow Squad home">
+          <Ball size={19} fill="#030806" ink="#3cf08f" className="transition-transform duration-700 ease-out group-hover:rotate-[360deg]" />
+          shadow<span className="text-signal">squad</span>
+        </TabLink>
+        <div className="ml-auto hidden items-center gap-7 font-mono text-[12.5px] md:flex">
+          {PAGES.map((p) => (
+            <TabLink key={p.id} to={p.id} aria-current={page === p.id ? 'page' : undefined}
+              className={`relative py-1 transition-colors ${page === p.id ? 'text-chalk after:absolute after:inset-x-0 after:-bottom-[15px] after:h-0.5 after:bg-signal' : 'text-mute hover:text-chalk'}`}>{p.label}</TabLink>
           ))}
         </div>
-        <a href="#board" onClick={go('board')} className="ml-auto rounded-sm border border-signal/50 px-3 py-1.5 font-mono text-[12px] text-signal transition-colors hover:bg-signal hover:text-pitch md:ml-0">Open the board</a>
+        <TabLink to="board" className="ml-auto rounded-sm border border-signal/50 px-3 py-1.5 font-mono text-[12px] text-signal transition-colors hover:bg-signal hover:text-pitch md:ml-0">Open the board</TabLink>
       </nav>
     </header>
   )
@@ -66,11 +74,11 @@ export function Hero({ index, metrics }: { index: Index | null; metrics: Metrics
             Pick an elite club in Europe's top five leagues. Shadow Squad estimates which starters are about to leave, ranks the players who could replace each one, and shows how often that list matched what clubs really did.
           </p>
           <div className="hero-fade flex flex-wrap gap-3 opacity-0">
-            <button onClick={() => scrollToId('board')} className="group relative overflow-hidden rounded-sm bg-signal px-5 py-3 font-mono text-[13px] font-medium text-pitch transition-transform active:scale-[.98]">
+            <TabLink to="board" className="group relative overflow-hidden rounded-sm bg-signal px-5 py-3 font-mono text-[13px] font-medium text-pitch transition-transform active:scale-[.98]">
               <span className="relative z-10">Open the live board →</span>
               <span className="absolute inset-0 -translate-x-full bg-lime transition-transform duration-500 group-hover:translate-x-0" />
-            </button>
-            <button onClick={() => scrollToId('evidence')} className="rounded-sm border border-chalk/25 px-5 py-3 font-mono text-[13px] text-chalk transition-colors hover:border-chalk/60">Does it work?</button>
+            </TabLink>
+            <TabLink to="evidence" className="rounded-sm border border-chalk/25 px-5 py-3 font-mono text-[13px] text-chalk transition-colors hover:border-chalk/60">Does it work?</TabLink>
           </div>
         </div>
         <dl className="hero-fade mt-14 grid grid-cols-2 border-t border-line opacity-0 md:grid-cols-4">

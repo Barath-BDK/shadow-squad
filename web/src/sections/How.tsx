@@ -3,7 +3,7 @@ import type { Metrics } from '@/lib/data'
 import { useReveal } from '@/lib/motion'
 import { SectionHead } from '@/board/Board'
 
-const ALGOS = ['Spark Parquet lake', 'Entity resolution (Jaro-Winkler)', 'Euclidean LSH', 'MinHash LSH', 'PrefixSpan', 'Bisecting k-means', 'PageRank', 'Power-iteration clustering', 'ALS', 'Linear SVM', 'MLP', 'k-NN outliers', 'Count-Min Sketch',
+export const ALGOS = ['Spark Parquet lake', 'Entity resolution (Jaro-Winkler)', 'Euclidean LSH', 'MinHash LSH', 'PrefixSpan', 'Bisecting k-means', 'PageRank', 'Power-iteration clustering', 'ALS', 'Linear SVM', 'MLP', 'k-NN outliers', 'Count-Min Sketch',
   'A-Close / CHARM', 'Pincer-Search / GenMax', 'Distributed DBSCAN', 'HDBSCAN', 'OPTICS', 'k-medoids', 'Fuzzy c-means', 'k-prototypes', 'Gower', 'HEOM', 'LambdaMART', 'Discrete-time hazard', 'Cox PH', 'Conformal prediction', 'Causal forest',
   'Hedonic pricing', 'Counterfactual attacks', 'Genetic algorithm', 'Integer programming', 'SHAP']
 

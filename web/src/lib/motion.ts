@@ -10,6 +10,7 @@ export function useLenis() {
     return () => { lenis?.destroy(); lenis = null }
   }, [])
 }
+export const toTop = () => { if (lenis) lenis.scrollTo(0, { immediate: true, force: true }); else scrollTo(0, 0) }
 export const scrollToId = (id: string) => {
   const el = document.getElementById(id); if (!el) return
   if (lenis) lenis.scrollTo(el, { offset: -64 }); else el.scrollIntoView({ behavior: 'smooth' })
