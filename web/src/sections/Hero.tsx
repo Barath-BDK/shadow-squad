@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { animate, stagger } from 'animejs'
 import { Ball } from '@/components/Ball'
+import { SlideMark, useSlide } from '@/components/Slide'
 import { PAGES, useGo, type Page } from '@/lib/nav'
 
 export const TEAM = ['Chris Jason', 'Nishaanth Bhaskhar', 'Barath Dharshan', 'Sooraj Swaminathan']
@@ -18,6 +19,7 @@ export function BoardLink({ className, children }: { className?: string; childre
 }
 
 export function Nav({ page }: { page: Page }) {
+  const [row, pos] = useSlide<HTMLDivElement>(page)
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-pitch/70 backdrop-blur-md">
       <nav className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-8 px-5 md:h-14 md:flex-nowrap md:px-8" aria-label="Main">
@@ -25,15 +27,16 @@ export function Nav({ page }: { page: Page }) {
           <Ball size={19} fill="#030806" ink="#3cf08f" className="transition-transform duration-700 ease-out group-hover:rotate-[360deg]" />
           shadow<span className="text-signal">squad</span>
         </TabLink>
-        <div className="-mx-5 flex w-[calc(100%+40px)] items-center gap-6 overflow-x-auto border-t border-line px-5 py-2.5 font-mono text-[15px] whitespace-nowrap md:mx-0 md:ml-auto md:w-auto md:gap-7 md:overflow-visible md:border-0 md:p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <TabLink to="home" aria-current={page === 'home' ? 'page' : undefined} className={tabCls(page === 'home')}>Board</TabLink>
-          {PAGES.map((p) => <TabLink key={p.id} to={p.id} aria-current={page === p.id ? 'page' : undefined} className={tabCls(page === p.id)}>{p.label}</TabLink>)}
+        <div ref={row} className="relative -mx-5 flex w-[calc(100%+40px)] items-center gap-6 overflow-x-auto border-t border-line px-5 py-2.5 font-mono text-[15px] whitespace-nowrap md:mx-0 md:ml-auto md:w-auto md:gap-7 md:overflow-visible md:border-0 md:p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <SlideMark pos={pos} className="-bottom-px h-0.5 bg-signal md:-bottom-[15px]" />
+          <TabLink to="home" data-k="home" aria-current={page === 'home' ? 'page' : undefined} className={tabCls(page === 'home')}>Board</TabLink>
+          {PAGES.map((p) => <TabLink key={p.id} to={p.id} data-k={p.id} aria-current={page === p.id ? 'page' : undefined} className={tabCls(page === p.id)}>{p.label}</TabLink>)}
         </div>
       </nav>
     </header>
   )
 }
-const tabCls = (on: boolean) => `relative py-1 transition-colors ${on ? 'text-chalk after:absolute after:inset-x-0 after:-bottom-[11px] md:after:-bottom-[15px] after:h-0.5 after:bg-signal' : 'text-mute hover:text-chalk'}`
+const tabCls = (on: boolean) => `relative py-1 transition-colors duration-300 ${on ? 'text-chalk' : 'text-mute hover:text-chalk'}`
 
 const GUIDE = ['Pick a club', 'Click a player on the pitch', 'See who could replace him']
 

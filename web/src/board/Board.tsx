@@ -6,6 +6,7 @@ import { ShadowList } from './ShadowList'
 import { Compare } from './Compare'
 import { Rebuild } from './Rebuild'
 import { Spark } from './Charts'
+import { SlideMark, useSlide } from '@/components/Slide'
 
 type Tab = 'list' | 'compare' | 'rebuild'
 const qs = () => new URLSearchParams(location.search)
@@ -34,6 +35,7 @@ export function Board({ index }: { index: Index | null }) {
     const p = new URLSearchParams({ season, club: slug, view: tab, ...(sid ? { starter: String(sid) } : {}) }); history.replaceState(null, '', `?${p}${location.hash}`)
   }, [season, slug, tab, sid])
 
+  const [tabRow, tabPos] = useSlide<HTMLDivElement>(tab)
   const live = season === 'live'; const starter = file?.squad.find((s) => s.id === sid) ?? null; const list = starter && file ? file.lists[String(starter.id)] : null
   const seasons = index ? ['live', ...Object.keys(index.backtest).sort().reverse()] : ['live']
 
@@ -44,9 +46,10 @@ export function Board({ index }: { index: Index | null }) {
           <div className="flex flex-wrap items-center gap-3">
             <Select label="Season" value={season} onChange={(v) => { setSeason(v); setSid(null) }} options={seasons.map((s) => [s, s === 'live' ? 'Now (live)' : `${seasonLabel(s)} backtest`])} />
             <Select label="Club" value={slug} onChange={(v) => { setSlug(v); setSid(null) }} options={clubs.map((c) => [c.slug, `${c.club} · ${c.league}`])} wide />
-            <div role="tablist" aria-label="View" className="ml-auto flex rounded-sm border border-line p-0.5 font-mono text-[15px]">
+            <div ref={tabRow} role="tablist" aria-label="View" className="relative ml-auto flex rounded-sm border border-line p-0.5 font-mono text-[15px]">
+              <SlideMark pos={tabPos} className="inset-y-0.5 rounded-[2px] bg-signal" />
               {([['list', 'Shadow list'], ['compare', 'Compare'], ['rebuild', 'Budget rebuild']] as const).map(([k, l]) => (
-                <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`rounded-[2px] px-3 py-1.5 transition-colors ${tab === k ? 'bg-signal text-pitch' : 'text-mute hover:text-chalk'}`}>{l}</button>
+                <button key={k} data-k={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`relative rounded-[2px] px-3 py-1.5 transition-colors duration-300 ${tab === k ? 'text-pitch' : 'text-mute hover:text-chalk'}`}>{l}</button>
               ))}
             </div>
           </div>
@@ -70,9 +73,11 @@ export function Board({ index }: { index: Index | null }) {
               </div>
             </aside>
             <div className="min-w-0">
+              <div key={tab} className="fade-rise">
               {tab === 'list' && <ShadowList list={list} starter={starter} live={live} onCompare={(id) => { setCid(id); setTab('compare') }} />}
               {tab === 'compare' && <Compare file={file} list={list} starter={starter} cid={cid ?? list.cands[0]?.id} setCid={setCid} />}
               {tab === 'rebuild' && <Rebuild key={`${season}-${slug}`} file={file} />}
+              </div>
             </div>
           </div>
         )}

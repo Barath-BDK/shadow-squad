@@ -217,3 +217,8 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; backg
 @supports not selector(::-webkit-scrollbar) { html { scrollbar-color: #2b7a50 #050d09; } }
 .scrollbar-thin { scrollbar-width: thin; scrollbar-color: #1d3a2a transparent; }
 select option { background: #07130d; }
+
+/* tab content settles in when a view changes */
+@keyframes fade-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.fade-rise { animation: fade-rise .42s cubic-bezier(.22, 1, .36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .fade-rise { animation: none; } }

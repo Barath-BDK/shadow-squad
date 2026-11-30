@@ -3,6 +3,7 @@ import { BorderBeam } from '@/components/ui/border-beam'
 import type { Cand, List, Starter } from '@/lib/data'
 import { eur, initials, LEAGUE_COLOR } from '@/lib/format'
 import { useReveal } from '@/lib/motion'
+import { SlideMark, useSlide } from '@/components/Slide'
 
 type Sort = 'fit' | 'value' | 'cheap'
 
@@ -10,15 +11,17 @@ export function ShadowList({ list, starter, live, onCompare }: { list: List; sta
   const [sort, setSort] = useState<Sort>('fit')
   const rows = [...list.cands].sort((a, b) => (sort === 'fit' ? a.rank - b.rank : sort === 'value' ? (b.value ?? 0) - (a.value ?? 0) : (a.value ?? 9e9) - (b.value ?? 9e9))).slice(0, 10)
   const ref = useReveal<HTMLOListElement>([starter.id, sort, list])
+  const [sortRow, sortPos] = useSlide<HTMLDivElement>(sort)
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div className="max-w-[60ch]">
           <h3 className="font-display text-[34px] font-bold leading-none text-chalk">Who could replace <span className="text-signal">{starter.name}</span></h3>
         </div>
-        <div role="radiogroup" aria-label="Sort the list" className="flex rounded-sm border border-line p-0.5 font-mono text-[14px]">
+        <div ref={sortRow} role="radiogroup" aria-label="Sort the list" className="relative flex rounded-sm border border-line p-0.5 font-mono text-[14px]">
+          <SlideMark pos={sortPos} className="inset-y-0.5 rounded-[2px] bg-signal" />
           {([['fit', 'Fit'], ['value', 'Value'], ['cheap', 'Cheapest']] as const).map(([k, l]) => (
-            <button key={k} role="radio" aria-checked={sort === k} onClick={() => setSort(k)} className={`rounded-[2px] px-2.5 py-1 transition-colors ${sort === k ? 'bg-signal text-pitch' : 'text-mute hover:text-chalk'}`}>{l}</button>
+            <button key={k} data-k={k} role="radio" aria-checked={sort === k} onClick={() => setSort(k)} className={`relative rounded-[2px] px-2.5 py-1 transition-colors duration-300 ${sort === k ? 'text-pitch' : 'text-mute hover:text-chalk'}`}>{l}</button>
           ))}
         </div>
       </div>
