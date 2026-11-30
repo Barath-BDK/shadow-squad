@@ -30,7 +30,7 @@ export default function App() {
         <PitchField />
         <Nav page={page} />
         <main id="main" className={page === 'home' ? '' : 'pt-24 md:pt-14'}>
-          {page === 'home' && <><Hero metrics={metrics} /><Board index={index} /><Overview m={metrics} /></>}
+          {page === 'home' && <><Hero /><Board index={index} /><Overview m={metrics} /></>}
           {page === 'pipeline' && <How m={metrics} />}
           {page === 'results' && <Evidence m={metrics} />}
           {page === 'topics' && <Methods m={metrics} />}
@@ -60,7 +60,7 @@ export default function App() {
                 {PAGES.map((p) => <TabLink key={p.id} to={p.id} className="hover:text-chalk">{p.label}</TabLink>)}
               </nav>
             </div>
-            <p className="max-w-[52ch] font-mono text-[14px] leading-relaxed text-mute">Data: FBref, Understat and Transfermarkt public dumps. Market values are crowd estimates. Lists are research output, not transfer advice. {index && `Data files built ${index.generated}.`}</p>
+            <p className="max-w-[52ch] font-mono text-[14px] leading-relaxed text-mute">Data: FBref, Understat, Transfermarkt. Research output, not transfer advice.</p>
           </div>
         </footer>
         {overlay}

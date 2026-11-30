@@ -11,20 +11,20 @@ export function How({ m }: { m: Metrics | null }) {
   const ref = useReveal<HTMLOListElement>([m])
   const n = (v: number | undefined) => (v == null ? '–' : v.toLocaleString())
   const steps = [
-    ['Lake', 'Seven public datasets (FBref, Understat, Transfermarkt) written to Parquet with PySpark, and players matched across sources.',
+    ['Lake', 'Seven public football datasets in a Spark Parquet lake.',
       `${n(m?.lake.lake_rows.tm_transfers)} transfers, ${n(m?.lake.lake_rows.tm_valuations)} market valuations; ${m ? Math.round(m.lake.match_rate_900 * 1000) / 10 : '–'}% of 900-minute players matched.`],
-    ['Mine', 'Each data-mining task of the course runs in Spark on football questions: similar players, career paths, roles, the transfer network, which clubs buy which types.',
+    ['Mine', 'Course mining methods run in Spark on football questions.',
       'LSH, PrefixSpan, bisecting k-means, PageRank, ALS, closed and maximal itemsets, distributed DBSCAN.'],
-    ['Rank', 'For a departing starter, every candidate gets scores (translated profile, trajectory, hazard, price, club taste) and a learned ranker. Engine v2 averages that ranker with market value and move-up hazard.',
+    ['Rank', 'Every candidate is scored. Engine v2 blends a learned ranker, market value and leave risk.',
       'The ranker alone lost to two one-line baselines; the fixed blend does not.'],
-    ['Prove', 'Every summer is ranked by models that never saw it, and the list is checked against who the club really signed.',
+    ['Prove', 'Each past summer is ranked blind, then checked against the real signing.',
       `${n(m?.engine_v2?.queries)} replacement queries (2020-2024), ${n(m?.live_queries)} signings for the live engine, ${n(m?.summer_2026_n)} from summer 2026.`],
   ]
   return (
     <section id="how" className="relative px-5 py-24 md:px-8">
       <div className="mx-auto max-w-[1320px]">
-        <SectionHead n="02" kicker="Pipeline" title="From public data to a ranked list." sub="Everything a list for season t uses was fitted on seasons up to t: style models, standardisation, archetypes, PageRank, taste and hazard."
-          takeaway="Seven public datasets → Spark Parquet lake → data mining → engine v2 → walk-forward check against real signings. No list ever sees data from after its own summer." />
+        <SectionHead n="02" kicker="Pipeline" title="From public data to a ranked list."
+          takeaway="Public data → Spark lake → data mining → ranking → checked against real signings." />
         <ol ref={ref} className="grid gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-4">
           {steps.map(([t, d, k], i) => (
             <li key={t} className="reveal flex flex-col bg-pitch/85 p-6 backdrop-blur-sm">

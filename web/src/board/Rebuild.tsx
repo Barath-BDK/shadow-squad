@@ -43,14 +43,14 @@ export function Rebuild({ file }: { file: ClubFile }) {
 
   return (
     <div>
-      <p className="mb-4 max-w-[70ch] text-[16px] leading-relaxed text-mute">Pick two to four starters to replace and a budget. A genetic algorithm searches for the set of replacements (one per starter, each from his shadow list, nobody twice) with the best summed fit inside the budget; full enumeration gives the true optimum to compare against.</p>
+      <p className="mb-4 text-[17px] text-chalk/85">Pick 2 to 4 players and a budget. A genetic algorithm finds the best replacements that fit.</p>
       <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Starters to replace">
         {file.squad.map((s) => {
           const on = chosen.includes(s.id)
           return <button key={s.id} onClick={() => toggle(s.id)} aria-pressed={on} className={`rounded-full border px-3 py-1 text-[15px] transition-colors ${on ? 'border-signal bg-signal/15 text-chalk' : 'border-line text-mute hover:text-chalk'}`}>{s.name} <span className="font-mono text-[14px] opacity-70">{s.pos}</span></button>
         })}
       </div>
-      {!prob ? <p className="text-mute">Pick at least two starters. One position needs no optimiser: take the first name on its list.</p> : (
+      {!prob ? <p className="text-mute">Pick at least two players.</p> : (
         <>
           <div className="grid gap-5 md:grid-cols-[1.4fr_1fr]">
             <label className="block">

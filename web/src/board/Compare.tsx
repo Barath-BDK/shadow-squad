@@ -17,20 +17,18 @@ export function Compare({ file, list, starter, cid, setCid }: { file: ClubFile; 
           {list.cands.map((x) => <option key={x.id} value={x.id}>{x.rank}. {x.name} ({x.club})</option>)}
         </select>
         <Radar labels={file.zlabels} series={series} />
-        <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-mute">Per-90 numbers in standard deviations for the position; further out is more. {c.zt ? 'Translated = his numbers rescaled to the buying club\'s style and league, the engine\'s core idea.' : 'Live profiles use Understat numbers, the only source that covers 2025-26.'}</p>
+        <p className="mt-3 text-[16px] text-mute">Further out = better</p>
       </div>
       <div>
         <div className="font-display text-[44px] font-bold leading-none text-chalk">{c.name}</div>
-        <div className="mt-2 flex items-center gap-2 text-[16px] text-mute"><span className="inline-block size-2 rounded-full" style={{ background: LEAGUE_COLOR[c.league] ?? '#85a091' }} />{c.club}, {c.league}{c.age != null && `, age ${Math.round(c.age)}`}. Rank <b className="text-signal">{c.rank}</b> ({c.lo} to {c.hi})</div>
+        <div className="mt-2 flex items-center gap-2 text-[16px] text-mute"><span className="inline-block size-2 rounded-full" style={{ background: LEAGUE_COLOR[c.league] ?? '#85a091' }} />{c.club}{c.age != null && ` · age ${Math.round(c.age)}`} · rank <b className="text-signal">#{c.rank}</b></div>
         <p className="mt-5 max-w-[60ch] text-[17px] leading-relaxed text-chalk/90">{c.why}</p>
-        {c.patterns && <p className="mt-2 text-[16px] text-mute">{c.patterns}</p>}
         <dl className="mt-6 grid grid-cols-3 border-y border-line">
           {[[eur(c.value), 'his market value'], [eur(starter.value), "the starter's"], [c.minutes != null ? c.minutes.toLocaleString() : '-', 'league minutes']].map(([v, l]) => (
             <div key={l} className="py-4 pr-3"><dd className="font-display text-[30px] font-bold leading-none text-chalk">{v}</dd><dt className="mt-1 text-[15px] text-mute">{l}</dt></div>
           ))}
         </dl>
         <div className="mt-6"><div className="mb-1 font-display text-[26px] font-bold leading-none text-chalk">Market value history</div><Spark pts={c.spark} w={420} h={80} /></div>
-        {c.contract && <p className="mt-3 text-[16px] text-chalk/75">Contract until {c.contract}</p>}
       </div>
     </div>
   )

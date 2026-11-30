@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react'
 import { animate, stagger } from 'animejs'
 import { Ball } from '@/components/Ball'
 import { PAGES, useGo, type Page } from '@/lib/nav'
-import type { Metrics } from '@/lib/data'
 
 export const TEAM = ['Chris Jason', 'Nishaanth Bhaskhar', 'Barath Dharshan', 'Sooraj Swaminathan']
 
@@ -36,14 +35,10 @@ export function Nav({ page }: { page: Page }) {
 }
 const tabCls = (on: boolean) => `relative py-1 transition-colors ${on ? 'text-chalk after:absolute after:inset-x-0 after:-bottom-[11px] md:after:-bottom-[15px] after:h-0.5 after:bg-signal' : 'text-mute hover:text-chalk'}`
 
-const GUIDE = [
-  ['Pick a club', 'Now is the live board. A past season replays that summer and shows who the club really signed.'],
-  ['Click a starter', 'On the pitch. A fuller circle means he is more likely to leave.'],
-  ['Read the list', 'Ranked replacements and why. Compare and Budget rebuild are the other views.'],
-]
+const GUIDE = ['Pick a club', 'Click a player on the pitch', 'See who could replace him']
 
-// Compact project header: what this is and how to use the board, in a few lines, so the board itself is on screen at once.
-export function Hero({ metrics }: { metrics: Metrics | null }) {
+// Home header: what this is in one line, then the three steps. The board sits right under it.
+export function Hero() {
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     const el = title.current; if (!el) return
@@ -51,15 +46,13 @@ export function Hero({ metrics }: { metrics: Metrics | null }) {
     animate(el.querySelectorAll('.ch'), { opacity: [0, 1], translateY: ['0.6em', '0em'], rotateX: [-70, 0], duration: 1000, delay: stagger(18, { start: 0 }), ease: 'outExpo' })
     animate('.hero-fade', { opacity: [0, 1], translateY: [12, 0], duration: 900, delay: stagger(70, { start: 150 }), ease: 'outExpo' })
   }, [])
-  const e = metrics?.engine_v2; const v2 = e?.table.find((r) => String(r.method).startsWith('Engine v2'))
   return (
-    <section id="top" className="relative px-5 pb-6 pt-32 md:px-8 md:pt-24">
-      <div className="mx-auto w-full max-w-[1320px]">
-        <p className="hero-fade mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[14px] text-mute opacity-0">
-          <span className="size-1.5 rounded-full bg-signal shadow-[0_0_10px_#3cf08f]" />
-          <span className="text-signal">Course project</span><span>Analysis and Systems of Big Data</span><span className="text-line">/</span><span>IIITDM Kancheepuram</span>
-        </p>
-        <div className="grid gap-x-10 gap-y-3 lg:grid-cols-[auto_1fr] lg:items-end">
+    <section id="top" className="relative px-5 pb-5 pt-32 md:px-8 md:pt-20">
+      <div className="mx-auto flex w-full max-w-[1320px] flex-wrap items-end justify-between gap-x-10 gap-y-5">
+        <div>
+          <p className="hero-fade mb-2 flex items-center gap-2 font-mono text-[14px] text-mute opacity-0">
+            <span className="size-1.5 rounded-full bg-signal shadow-[0_0_10px_#3cf08f]" /><span className="text-signal">ASBD course project</span><span>· IIITDM Kancheepuram</span>
+          </p>
           <h1 ref={title} className="font-display text-[clamp(40px,5vw,72px)] font-black uppercase leading-[0.88] text-chalk [perspective:600px]" aria-label="Who replaces them?">
             {['WHO', 'REPLACES', 'THEM?'].map((w, k) => (
               <span key={k} aria-hidden className={`mr-[0.18em] inline-block whitespace-nowrap ${w === 'THEM?' ? 'text-signal' : ''}`}>
@@ -67,17 +60,12 @@ export function Hero({ metrics }: { metrics: Metrics | null }) {
               </span>
             ))}
           </h1>
-          <p className="hero-fade max-w-[62ch] text-[18px] leading-relaxed text-chalk/85 opacity-0">
-            When an elite club loses a starter, Shadow Squad ranks the players who could replace him.{' '}
-            {v2 ? <>Replayed on {e?.queries} past transfers, its top 25 held the real signing in {Math.round(Number(v2['R@25']) * 100)}% of cases. </> : null}
-            <TabLink to="results" className="whitespace-nowrap text-signal underline-offset-4 hover:underline">See the results →</TabLink>
-          </p>
         </div>
-        <ol className="hero-fade mt-5 grid gap-px overflow-hidden rounded-sm border border-line bg-line opacity-0 md:grid-cols-3" aria-label="How to use the board">
-          {GUIDE.map(([t, d], i) => (
-            <li key={t} className="flex gap-3 bg-pitch/80 px-5 py-4 backdrop-blur-sm">
-              <span className="font-display text-[26px] font-bold leading-none text-signal">{i + 1}</span>
-              <span><b className="block font-display text-[24px] font-bold uppercase leading-none text-chalk">{t}</b><span className="mt-1.5 block text-[16px] leading-snug text-chalk/75">{d}</span></span>
+        <ol className="hero-fade flex flex-wrap gap-x-8 gap-y-3 opacity-0" aria-label="How to use the board">
+          {GUIDE.map((t, i) => (
+            <li key={t} className="flex items-center gap-3">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-signal font-display text-[20px] font-bold text-signal">{i + 1}</span>
+              <span className="font-display text-[24px] font-bold uppercase leading-none text-chalk">{t}</span>
             </li>
           ))}
         </ol>

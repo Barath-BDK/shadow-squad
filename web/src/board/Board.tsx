@@ -60,12 +60,12 @@ export function Board({ index }: { index: Index | null }) {
                 <span className={`rounded-sm px-2 py-0.5 font-mono text-[14px] ${live ? 'bg-signal text-pitch' : 'border border-mute/50 text-mute'}`}>{live ? 'LIVE' : `BACKTEST ${seasonLabel(season)}`}</span>
               </div>
               <div className="overflow-hidden rounded-sm border border-line"><Pitch squad={file.squad} sel={starter.id} onPick={(id) => { setSid(id); setCid(null) }} live={live} /></div>
-              <p className="mt-2 text-[15px] leading-snug text-mute">{live ? 'Fuller circle = higher estimated chance he is gone by next season.' : 'Filled circles: starters who played under 450 league minutes for the club the next season.'}</p>
+              <p className="mt-2 text-[15px] leading-snug text-mute">{live ? 'Brighter circle = more likely to leave' : 'Filled circle = left that summer'}</p>
               <div className="mt-5 rounded-sm border border-line bg-turf/70 p-4 backdrop-blur-sm">
-                <div className="text-[15px] text-signal">Selected starter</div><div className="font-display text-[32px] font-bold leading-tight text-chalk">{starter.name}</div>
-                <div className="text-[16px] text-mute">{POS_NAME[starter.pos] ?? starter.pos}{starter.age != null && `, age ${Math.round(starter.age)}`}{starter.minutes != null && `, ${starter.minutes.toLocaleString()} min`}, {eur(starter.value)}</div>
-                {live ? <p className="mt-3 text-[16px] text-chalk/85">Departure risk <b className="text-signal">{Math.round((starter.risk ?? 0) * 100)}%</b>. Contract until {starter.contract ?? 'unknown'} (context only; the risk model cannot use contracts because past contract dates are not in the data).</p>
-                  : <p className="mt-3 text-[16px] text-chalk/85">{starter.left ? 'He left or lost his place that summer.' : 'He stayed and played the next season.'}</p>}
+                <div className="text-[15px] text-signal">Selected player</div><div className="font-display text-[32px] font-bold leading-tight text-chalk">{starter.name}</div>
+                <div className="text-[16px] text-mute">{POS_NAME[starter.pos] ?? starter.pos}{starter.age != null && ` · ${Math.round(starter.age)}`} · {eur(starter.value)}</div>
+                {live ? <div className="mt-3 flex items-baseline gap-2"><span className="font-display text-[44px] font-bold leading-none text-signal">{Math.round((starter.risk ?? 0) * 100)}%</span><span className="text-[17px] text-chalk/85">chance he leaves</span></div>
+                  : <p className="mt-3 font-display text-[26px] font-bold leading-none text-chalk">{starter.left ? 'Left that summer' : 'Stayed'}</p>}
                 <div className="mt-4 text-[16px] font-semibold text-chalk">Market value history</div><div className="mt-1"><Spark pts={starter.spark} w={330} h={56} /></div>
               </div>
             </aside>

@@ -42,21 +42,21 @@ export function Evidence({ m }: { m: Metrics | null }) {
   const ref = useReveal<HTMLDivElement>([m])
   if (!m) return null
   const e = m.engine_v2; const t = e?.tests ?? {}
-  const v1 = t['v2 vs Engine v1 (LambdaMART alone)']; const mv = t['v2 vs Highest market value']
+  const mv = t['v2 vs Highest market value']
   const v2row = e?.table.find((r) => String(r.method).startsWith('Engine v2')); const pc = (v: unknown) => `${Math.round(Number(v) * 100)}%`
-  const tr = m.translation; const psiTop = Object.entries(m.psi.by_feature).sort((a, b) => b[1] - a[1])[0]
+  const psiTop = Object.entries(m.psi.by_feature).sort((a, b) => b[1] - a[1])[0]
   const cols: [string, string, (v: unknown) => string][] = [['method', 'Method', (v) => String(v)], ['median_rank', 'Median rank', f1], ['recall@10', 'Recall@10', f2], ['recall@25', 'Recall@25', f2], ['MRR', 'MRR', f2]]
   const notes = [
-    ['Style translation did not earn its keep', `On ${tr.movers?.toLocaleString()} players who changed club, translated numbers predicted next season no better than raw numbers (scaled MAE ${tr.c_translated?.toFixed(4)} vs ${tr.a_raw?.toFixed(4)}). It stays as a display and a feature, not as the headline.`],
-    ['v2 is not proven better than market value', mv ? `Against "highest market value" the blend is ahead (+${mv['R@10'][0].toFixed(2)} recall@10) but the sign-flip p-value is ${mv['R@10'][1].toFixed(2)}. Against v1 the recall@25 gain is significant (p ${v1?.['R@25'][1].toFixed(3)}).` : ''],
-    ['The live inputs drift', psiTop ? `The 2025-26 rows differ from training on "${psiTop[0].replace(/_/g, ' ')}" (population stability index ${psiTop[1].toFixed(2)}; above 0.25 is a large shift). Live lists that lean on it deserve a second look.` : ''],
-    ['Some signings cannot be found', 'Players bought from outside the five leagues, or older than the pool limit, are not candidates. The scores above count only signings that were in the pool; the board says so when a real signing was outside it.'],
+    ['Style translation did not help', 'Rescaled numbers predicted next season no better than raw ones.'],
+    ['Not proven better than market value', mv ? `Ahead by ${mv['R@10'][0].toFixed(2)} on recall@10, but p = ${mv['R@10'][1].toFixed(2)}.` : ''],
+    ['The live data has shifted', psiTop ? `2025-26 differs most on "${psiTop[0].replace(/_/g, ' ')}".` : ''],
+    ['Some signings cannot be found', 'Players from outside the five leagues are not in the pool.'],
   ]
   return (
     <section id="evidence" className="relative px-5 py-24 md:px-8">
       <div ref={ref} className="mx-auto max-w-[1320px]">
-        <SectionHead n="03" kicker="Results" title="Does the list find the real signing?" sub="Recall@10 is the share of real signings that appeared in the top 10 of the list made before the window opened. Bars are 95% bootstrap intervals over queries."
-          takeaway={v2row && v1 && mv ? `Engine v2 has the real signing in its top 10 for ${pc(v2row['R@10'])} and in its top 25 for ${pc(v2row['R@25'])} of ${e?.queries} held-out replacements. That is significantly better than the learned ranker alone (recall@25 p = ${v1['R@25'][1].toFixed(3)}), but not proven better than simply ranking by market value (p = ${mv['R@10'][1].toFixed(2)}).` : undefined} />
+        <SectionHead n="03" kicker="Results" title="Does the list find the real signing?"
+          takeaway={v2row ? `The real signing is in the top 10 for ${pc(v2row['R@10'])} and the top 25 for ${pc(v2row['R@25'])} of ${e?.queries} past replacements.` : undefined} />
         <div className="grid gap-10 xl:grid-cols-[1.25fr_1fr]">
           <div className="reveal rounded-sm border border-line bg-pitch/80 p-6 backdrop-blur-sm">
             <h3 className="font-mono text-[15px] text-mute">Replacement queries 2020-2024 · {e?.queries} queries · recall@10</h3>

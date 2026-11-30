@@ -4,7 +4,6 @@ import type { Cand, List, Starter } from '@/lib/data'
 import { eur, initials, LEAGUE_COLOR } from '@/lib/format'
 import { useReveal } from '@/lib/motion'
 
-const PART_LABEL: Record<string, string> = { ltr: 'ranker', log_value: 'value', hazard: 'hazard' }
 type Sort = 'fit' | 'value' | 'cheap'
 
 export function ShadowList({ list, starter, live, onCompare }: { list: List; starter: Starter; live: boolean; onCompare: (id: number) => void }) {
@@ -16,7 +15,6 @@ export function ShadowList({ list, starter, live, onCompare }: { list: List; sta
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div className="max-w-[60ch]">
           <h3 className="font-display text-[34px] font-bold leading-none text-chalk">Who could replace <span className="text-signal">{starter.name}</span></h3>
-          <p className="mt-2 text-[16px] leading-relaxed text-chalk/75">Ranked best fit first ({starter.pos}, {eur(starter.value)}). The range under each rank is where he lands across the ten bagged models.</p>
         </div>
         <div role="radiogroup" aria-label="Sort the list" className="flex rounded-sm border border-line p-0.5 font-mono text-[14px]">
           {([['fit', 'Fit'], ['value', 'Value'], ['cheap', 'Cheapest']] as const).map(([k, l]) => (
@@ -34,13 +32,11 @@ export function ShadowList({ list, starter, live, onCompare }: { list: List; sta
 
 function RealBox({ list }: { list: List }) {
   return (
-    <div className="mb-4 rounded-sm border border-gold/30 bg-gold/[.06] px-4 py-3 text-[16px] text-chalk">
-      <span className="mr-2 font-mono text-[14px] text-gold">What happened</span>
-      {list.real.map((r, i) => (
-        <span key={r.id}>{i > 0 && '; '}The club signed <b>{r.name}</b> from {r.from}{r.fee ? ` for ${eur(r.fee)}` : ''}.{' '}
-          {r.in_pool ? (r.rank ? <span className="text-mute">The engine had him at <b className="text-gold">#{r.rank}</b>{r.pool ? ` of ${r.pool}` : ''}.</span> : <span className="text-mute">He was in the pool but outside the list.</span>)
-            : <span className="text-mute">He was outside the candidate pool (age, league or minutes), so no list could contain him.</span>}
-        </span>
+    <div className="mb-4 space-y-1 rounded-sm border border-gold/30 bg-gold/[.06] px-4 py-3 text-[17px] text-chalk">
+      {list.real.map((r) => (
+        <p key={r.id}><span className="text-gold">Real signing:</span> <b>{r.name}</b>{r.fee ? ` (${eur(r.fee)})` : ''} ·{' '}
+          {r.in_pool ? (r.rank ? <>the engine had him <b className="text-gold">#{r.rank}</b></> : 'in the pool, not in the list') : 'outside the candidate pool'}
+        </p>
       ))}
     </div>
   )
@@ -54,7 +50,6 @@ function Card({ c, onCompare }: { c: Cand; onCompare: (id: number) => void }) {
       <button onClick={() => onCompare(c.id)} className="grid w-full grid-cols-[56px_1fr_auto] gap-x-4 gap-y-1 px-4 py-3.5 text-left" aria-label={`Rank ${c.rank}, ${c.name}. Compare with the starter.`}>
         <div className="row-span-2">
           <div className={`font-display text-[38px] font-bold leading-none ${first ? 'text-lime' : c.signed ? 'text-gold' : 'text-signal'}`}>{c.rank}</div>
-          <div className="mt-1 font-mono text-[14px] text-mute">{c.lo}–{c.hi}</div>
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -71,16 +66,6 @@ function Card({ c, onCompare }: { c: Cand; onCompare: (id: number) => void }) {
           <div className="mt-1 font-mono text-[14px] text-mute">market value</div>
         </div>
         <p className="col-span-2 col-start-2 mt-1.5 text-[16px] leading-relaxed text-chalk/85">{c.why}</p>
-        {c.parts && (
-          <div className="col-span-2 col-start-2 mt-1 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[14px] text-mute">
-            {Object.entries(c.parts).map(([k, v]) => (
-              <span key={k} className="flex items-center gap-1.5">{PART_LABEL[k]}
-                <span className="h-1 w-12 overflow-hidden rounded-full bg-chalk/10"><span className="block h-full bg-signal" style={{ width: `${Math.round((v ?? 0) * 100)}%` }} /></span>
-              </span>
-            ))}
-          </div>
-        )}
-        {c.patterns && <p className="col-span-2 col-start-2 text-[15px] text-mute">{c.patterns}</p>}
       </button>
     </li>
   )
