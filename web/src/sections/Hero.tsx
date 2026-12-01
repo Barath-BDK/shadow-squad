@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { animate, stagger } from 'animejs'
 import { Ball } from '@/components/Ball'
 import { SlideMark, useSlide } from '@/components/Slide'
@@ -43,17 +43,18 @@ const GUIDE = ['Pick a club', 'Click a player on the pitch', 'See who could repl
 // Home header: what this is in one line, then the three steps. The board sits right under it.
 export function Hero() {
   const title = useRef<HTMLHeadingElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = title.current; if (!el) return
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return  // nothing is hidden by CSS, so it simply shows
+    el.querySelectorAll<HTMLElement>('.ch').forEach((c) => (c.style.opacity = '0')); document.querySelectorAll<HTMLElement>('.hero-fade').forEach((c) => (c.style.opacity = '0')) // start state before first paint
     animate(el.querySelectorAll('.ch'), { opacity: [0, 1], translateY: ['0.6em', '0em'], rotateX: [-70, 0], duration: 1000, delay: stagger(18, { start: 0 }), ease: 'outExpo' })
     animate('.hero-fade', { opacity: [0, 1], translateY: [12, 0], duration: 900, delay: stagger(70, { start: 150 }), ease: 'outExpo' })
   }, [])
   return (
-    <section id="top" className="relative px-5 pb-5 pt-32 md:px-8 md:pt-20">
+    <section id="top" className="relative px-5 pb-5 pt-28 md:px-8 md:pt-20">
       <div className="mx-auto flex w-full max-w-[1320px] flex-wrap items-end justify-between gap-x-10 gap-y-5">
         <div>
-          <p className="hero-fade mb-2 flex items-center gap-2 font-mono text-[14px] text-mute opacity-0">
+          <p className="hero-fade mb-2 flex flex-wrap items-center gap-x-2 whitespace-nowrap font-mono text-[14px] text-mute">
             <span className="size-1.5 rounded-full bg-signal shadow-[0_0_10px_#3cf08f]" /><span className="text-signal">ASBD course project</span><span>· IIITDM Kancheepuram</span>
           </p>
           <h1 ref={title} className="font-display text-[clamp(40px,5vw,72px)] font-black uppercase leading-[0.88] text-chalk [perspective:600px]" aria-label="Who replaces them?">
@@ -64,7 +65,7 @@ export function Hero() {
             ))}
           </h1>
         </div>
-        <ol className="hero-fade flex flex-wrap gap-x-8 gap-y-3 opacity-0" aria-label="How to use the board">
+        <ol className="hero-fade flex flex-wrap gap-x-8 gap-y-3" aria-label="How to use the board">
           {GUIDE.map((t, i) => (
             <li key={t} className="flex items-center gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-signal font-display text-[20px] font-bold text-signal">{i + 1}</span>

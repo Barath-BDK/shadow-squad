@@ -3,6 +3,7 @@ import { animate } from 'animejs'
 import type { ClubFile } from '@/lib/data'
 import { eur } from '@/lib/format'
 import { exact, run, type Cx, type Problem, type Sel } from '@/lib/ga'
+import { Uses } from './Uses'
 
 const MAX_SLOTS = 4
 
@@ -44,6 +45,7 @@ export function Rebuild({ file }: { file: ClubFile }) {
   return (
     <div>
       <p className="mb-4 text-[17px] text-chalk/85">Pick 2 to 4 players and a budget. A genetic algorithm finds the best replacements that fit.</p>
+      <Uses className="-mt-1 mb-5" items={['Genetic algorithm', 'Exact enumeration']} />
       <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Starters to replace">
         {file.squad.map((s) => {
           const on = chosen.includes(s.id)

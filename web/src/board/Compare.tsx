@@ -1,6 +1,7 @@
 import type { ClubFile, List, Starter } from '@/lib/data'
 import { eur, LEAGUE_COLOR } from '@/lib/format'
 import { Radar, Spark } from './Charts'
+import { Uses } from './Uses'
 
 export function Compare({ file, list, starter, cid, setCid }: { file: ClubFile; list: List; starter: Starter; cid: number; setCid: (id: number) => void }) {
   const c = list.cands.find((x) => x.id === cid) ?? list.cands[0]
@@ -18,6 +19,7 @@ export function Compare({ file, list, starter, cid, setCid }: { file: ClubFile; 
         </select>
         <Radar labels={file.zlabels} series={series} />
         <p className="mt-3 text-[16px] text-mute">Further out = better</p>
+        <Uses className="mt-3" items={['Position z-scores', 'Style translation', 'Spark archetypes']} />
       </div>
       <div>
         <div className="font-display text-[44px] font-bold leading-none text-chalk">{c.name}</div>

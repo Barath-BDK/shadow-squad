@@ -4,6 +4,7 @@ import type { Cand, List, Starter } from '@/lib/data'
 import { eur, initials, LEAGUE_COLOR } from '@/lib/format'
 import { useReveal } from '@/lib/motion'
 import { SlideMark, useSlide } from '@/components/Slide'
+import { Uses } from './Uses'
 
 type Sort = 'fit' | 'value' | 'cheap'
 
@@ -17,6 +18,7 @@ export function ShadowList({ list, starter, live, onCompare }: { list: List; sta
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div className="max-w-[60ch]">
           <h3 className="font-display text-[34px] font-bold leading-none text-chalk">Who could replace <span className="text-signal">{starter.name}</span></h3>
+          <Uses className="mt-3" items={['Spark Parquet lake', 'LSH candidates', 'PageRank', 'ALS taste', 'Frequent itemsets', 'LambdaMART']} />
         </div>
         <div ref={sortRow} role="radiogroup" aria-label="Sort the list" className="relative flex rounded-sm border border-line p-0.5 font-mono text-[14px]">
           <SlideMark pos={sortPos} className="inset-y-0.5 rounded-[2px] bg-signal" />
