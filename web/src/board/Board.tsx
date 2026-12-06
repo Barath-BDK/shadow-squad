@@ -79,7 +79,7 @@ export function Board({ index }: { index: Index | null }) {
                 <div className="text-[16px] text-mute">{posText(starter)}{starter.age != null && ` · ${Math.round(starter.age)}`} · {eur(starter.value)}</div>
                 {live ? <div className="mt-3 flex items-baseline gap-2"><span className="font-display text-[44px] font-bold leading-none text-signal">{Math.round((starter.risk ?? 0) * 100)}%</span><span className="text-[17px] text-chalk/85">chance he leaves</span></div>
                   : <p className="mt-3 font-display text-[26px] font-bold leading-none text-chalk">{starter.left ? 'Left that summer' : 'Stayed'}</p>}
-                {live && <Uses className="mt-3" items={['Hazard model', 'Spark Parquet lake']} />}
+                {live && <Uses className="mt-3" items={starter.pos === 'GK' ? ['Keeper risk model'] : ['Hazard model', 'Spark Parquet lake']} />}
                 <div className="mt-4 text-[16px] font-semibold text-chalk">Market value history</div><div className="mt-1"><Spark pts={starter.spark} w={330} h={56} /></div>
               </div>
             </aside>

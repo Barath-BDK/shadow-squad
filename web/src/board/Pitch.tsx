@@ -2,7 +2,7 @@ import type { ClubFile, Starter } from '@/lib/data'
 import { surname } from '@/lib/format'
 
 // The line-up comes from tools/export_web.py (src/formation.py): each starter's spot on a 4-3-3, 4-2-3-1 or 4-4-2,
-// the club's own goalkeeper, and any slot no regular fits. x 0..1 left to right, y 0..1 from the goal we attack.
+// the club's starting goalkeeper (selectable, with a list from the keeper model), and any slot no regular fits. x 0..1 left to right, y 0..1 from the goal we attack.
 const X = (x: number) => 14 + x * 332
 const Y = (y: number) => 14 + y * 364
 
@@ -30,15 +30,6 @@ export function Pitch({ file, sel, onPick, live }: { file: ClubFile; sel: number
             <text x={X(x)} y={Y(y) + 4.5} textAnchor="middle" fontFamily="JetBrains Mono" fontSize="12.5" fill="#8fa898">{role}</text>
           </g>
         ))}
-
-        {file.gk && (
-          <g aria-label={`Goalkeeper ${file.gk.name}`}>
-            <title>{file.gk.name}, goalkeeper (keepers are outside the scouting engine)</title>
-            <circle cx={X(0.5)} cy={Y(0.92)} r={14} fill="#e8f0ea" fillOpacity=".12" stroke="#e8f0ea" strokeOpacity=".7" strokeWidth="1.2" />
-            <text x={X(0.5)} y={Y(0.92) + 4.5} textAnchor="middle" fontFamily="JetBrains Mono" fontWeight="500" fontSize="12.5" fill="#e8f0ea">GK</text>
-            <text x={X(0.5) + 22} y={Y(0.92) + 5} fontFamily="Barlow" fontSize="13" fill="#c9d6cd">{surname(file.gk.name)}</text>
-          </g>
-        )}
 
         {on.map((s) => {
           const k = Math.max(0, Math.min(1, s.risk ?? 0)); const me = s.id === sel; const x = X(s.xy![0]); const y = Y(s.xy![1])

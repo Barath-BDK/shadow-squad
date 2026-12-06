@@ -91,7 +91,7 @@ def export_formation():
     files = [(f, 'live', 2025) for f in glob.glob(f'{OUT}/live/*.json')] + [(f, int(os.path.basename(os.path.dirname(f))), int(os.path.basename(os.path.dirname(f)))) for f in glob.glob(f'{OUT}/backtest/*/*.json')]
     seen = {}
     for f, key, season in files:
-        d = json.load(open(f, encoding='utf-8')); sq = d['squad']
+        d = json.load(open(f, encoding='utf-8')); sq = d['squad'] = [s for s in d['squad'] if s['pos'] != 'GK']      # keepers are added back below
         for s in sq: s['pos'] = tm.pos10(s['id'], s['pos'])
         form, slot, empty = FM.line_up([s['pos'] for s in sq], [s['minutes'] or 0 for s in sq]); slots = FM.FORMATIONS[form]
         for s, k in zip(sq, slot):      # pos = his own position, role = the one of the ten he fills on the map, detail = Transfermarkt's own label
@@ -99,8 +99,49 @@ def export_formation():
         for L_ in d['lists'].values():
             for c in (L_ if isinstance(L_, list) else L_['cands']): c['pos'] = tm.pos10(c['id'], c['pos'])
         c_id = cid.get((slug(d['club']), key)); d['formation'] = form; d['open'] = [[slots[k][0], slots[k][1], slots[k][2]] for k in empty]; d['gk'] = tm.keeper(c_id, season) if c_id else None
+        if c_id: add_keeper(d, c_id, season, key == 'live')
         dump(f, d); seen[form] = seen.get(form, 0) + 1
     print('formations', seen, '| clubs without a keeper:', sum(1 for f, _, _ in files if json.load(open(f, encoding='utf-8'))['gk'] is None))
+
+
+_K = {}
+def add_keeper(d, club_id, t, live):
+    """Put the club's starting keeper on the pitch as a selectable player, with a replacement list from the keeper model (src/keepers.py)."""
+    import formation as FM, keepers as KP
+    if not _K:
+        _K['k'] = K = KP.Keepers(); _K['E'] = K.events(); _K['S'] = S = K.risk_table(); _K['m'] = {}
+        _K['risk'] = K.risk_fit(S[S['season'] <= 2024]); _K['S'] = S.set_index(['club_id', 'season'])
+    K, E, S = _K['k'], _K['E'], _K['S']
+    st = K.starter(club_id, t)
+    if st is None: return
+    pid = int(st['player_id']); models = _K['m'].setdefault(t, K.models_for(E, t))
+    P = K.rank(club_id, t, models, top=10 ** 6)
+    if live: P = P[P['player_id'].map(K.pl['current_club_id']) == P['club_id']]      # still at the same club after the summer-2026 moves
+    P = P.copy(); P['rank'] = np.arange(1, len(P) + 1); top = P.head(15)
+    age = (lambda ids: K._age(ids, None, at='2026-11-14')) if live else (lambda ids: K._age(ids, np.full(len(ids), t)))
+    risk_row = S.loc[(club_id, t)] if (club_id, t) in S.index else None
+    risk = float(_K['risk'].predict_proba(pd.DataFrame([risk_row[KP.RISK].astype(float)]))[0, 1]) if live and risk_row is not None else None
+    nxt = K.starter(club_id, t + 1) if not live else None; left = bool(risk_row is not None and risk_row['gone']) if not live else None
+    new = int(nxt['player_id']) if nxt is not None and int(nxt['player_id']) != pid and nxt['minutes'] >= KP.POOL_MIN else None
+    cands = []
+    for c, a_ in zip(top.itertuples(), age(top['player_id'].to_numpy())):
+        x = {'id': int(c.player_id), 'name': K.pl['name'].get(c.player_id), 'club': K.club_name.get(c.club_id, ''), 'league': KP.LEAGUES.get(c.league, ''), 'pos': 'GK', 'age': num(a_), 'value': num(c.value, 0),
+             'rank': int(c.rank), 'lo': int(c.lo), 'hi': int(c.hi), 'why': c.why, 'minutes': num(c.minutes, 0), 'composite': None, 'z': [], 'spark': K.spark(c.player_id)}
+        if live: ce = K.pl['contract_expiration_date'].get(c.player_id); x['contract'] = None if pd.isna(ce) else str(ce)[:10]
+        else: x['signed'] = c.player_id == new
+        cands.append(x)
+    gk = {'id': pid, 'name': K.pl['name'].get(pid), 'pos': 'GK', 'role': 'GK', 'xy': list(FM.GK_XY), 'detail': 'Goalkeeper', 'age': num(age(np.array([pid]))[0]), 'minutes': num(st['minutes'], 0),
+          'value': num(st['value'], 0), 'composite': None, 'spark': K.spark(pid)}
+    if live:
+        gk['risk'] = num(risk, 3); ce = K.pl['contract_expiration_date'].get(pid); gk['contract'] = None if pd.isna(ce) else str(ce)[:10]; d['lists'][str(pid)] = cands
+    else:
+        gk['left'] = left; gk['risk'] = 1.0 if left else 0.0; real = []
+        if left and new is not None:
+            hit = P.index[P['player_id'] == new]; frm = K.G[(K.G['player_id'] == new) & (K.G['season'] == t)]
+            real = [{'id': new, 'name': K.pl['name'].get(new), 'from': K.club_name.get(int(frm['club_id'].iat[0]), '') if len(frm) else 'outside the five leagues', 'fee': None,
+                     'in_pool': bool(len(hit)), 'rank': int(P.loc[hit[0], 'rank']) if len(hit) else None, 'pool': len(P)}]
+        d['lists'][str(pid)] = {'cands': cands, 'real': real, 'z': []}
+    d['squad'].append(gk); d['gk'] = {'id': pid, 'name': gk['name'], 'minutes': gk['minutes']}
 
 
 if __name__ == '__main__':

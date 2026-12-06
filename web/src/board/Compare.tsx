@@ -17,9 +17,11 @@ export function Compare({ file, list, starter, cid, setCid }: { file: ClubFile; 
         <select id="cand" value={c.id} onChange={(e) => setCid(Number(e.target.value))} className="mb-5 w-full rounded-sm border border-line bg-turf px-3 py-2 text-[16px] text-chalk outline-none focus:border-signal">
           {list.cands.map((x) => <option key={x.id} value={x.id}>{x.rank}. {x.name} ({x.club})</option>)}
         </select>
-        <Radar labels={file.zlabels} series={series} />
-        <p className="mt-3 text-[16px] text-mute">Further out = better</p>
-        <Uses className="mt-3" items={['Position z-scores', 'Style translation', 'Spark archetypes']} />
+        {list.z.length > 0 ? <>
+          <Radar labels={file.zlabels} series={series} />
+          <p className="mt-3 text-[16px] text-mute">Further out = better</p>
+          <Uses className="mt-3" items={['Position z-scores', 'Style translation', 'Spark archetypes']} />
+        </> : <p className="text-[17px] leading-relaxed text-mute">Our statistics cover outfield play only, so keepers are compared on price, minutes and value history.</p>}
       </div>
       <div>
         <div className="font-display text-[44px] font-bold leading-none text-chalk">{c.name}</div>

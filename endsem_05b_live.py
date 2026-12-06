@@ -255,6 +255,28 @@ savefig('p5b_formations')
 
 # %% [markdown]
 # **What this shows.** Six of the live squads drawn the way the board draws them. Each circle carries only its map position, so the shape reads at a glance; the fuller the circle, the more likely the player is to leave next summer. Players beyond the eleven are listed as the bench. Clicking any of them on the board opens his shadow list.
+
+# %% [markdown]
+# ### Goalkeepers: their own small model
+# The engine's statistics cover outfield play only, so keepers get a separate model from the Transfermarkt files (`src/keepers.py`). It does not touch the engine or any outfield list.
+# * **Replacement list.** Every keeper with 900+ league minutes at another five-league club is a candidate. A logistic regression is trained on every past keeper signing in the five leagues (the club's new first-choice keeper came from another five-league club), walk-forward: a list for window *t* only learns from earlier windows. Its inputs are the market features the live engine found strongest: same league, how often the buyer signs from that league, how often the seller sells, age, minutes share, market value and the price gap to the current keeper.
+# * **Departure risk.** A logistic regression on whether a starting keeper played under 450 league minutes for his club the next season, the same definition as the outfield risk model, from age, minutes share and trend, value and value trend, and years at the club. Seasons after which the club was relegated are left out, because the next season is not observed.
+
+# %%
+import keepers as KP
+K = KP.Keepers(); KE = K.events(); KS = K.risk_table(); KT, KAUC = K.evaluate(KE, KS)
+display(KT.round(3)); print('keeper risk AUC by unseen season:', {k: round(v, 3) for k, v in KAUC.items()}, '| mean', round(float(np.mean(list(KAUC.values()))), 3), '| base rate', round(float(KS[KS['season'] < 2025]['gone'].mean()), 3))
+fig, ax = plt.subplots(1, 2, figsize=(12, 3.8)); kt = KT.sort_values('recall@10')
+ax[0].barh(kt.index, 100 * kt['recall@10'], color=[ORANGE if m == 'Keeper model' else '#a9c8ee' for m in kt.index])
+for i, v in enumerate(kt['recall@10']): ax[0].text(100 * v + .6, i, f'{v:.0%}', va='center', fontsize=8.5)
+ax[0].set_xlabel('real keeper signings in the top 10 (%)'); ax[0].set_title(f"{int(KT['windows'].iat[0])} unseen keeper signings, 2020-21 to 2024-25")
+ax[1].plot(list(KAUC), list(KAUC.values()), 'o-', color=ORANGE, lw=2); ax[1].axhline(.5, color=GREY, ls='--', lw=1); ax[1].set_ylim(.4, .95)
+for y_, v in KAUC.items(): ax[1].text(y_, v + .015, f'{v:.2f}', ha='center', fontsize=8.5)
+ax[1].set_xticks(list(KAUC), [f"{y_}-{(y_ + 1) % 100:02d}" for y_ in KAUC]); ax[1].set_ylabel('AUC'); ax[1].set_title('Keeper departure risk on each unseen season')
+savefig('p5b_keepers')
+
+# %% [markdown]
+# **What this shows.** The keeper model puts the real keeper signing in its top 10 in 33% of 58 unseen windows, about the same as the live engine does for outfield players (30%), against 8.5% for a random list and 5-17% for ranking by value or minutes. Its median rank is 18 of about 118 candidates. As in the engine, the largest weights are same league and the buyer's history with that league. Keeper departure risk is weaker and less steady: AUC from 0.48 to 0.86 across seasons, 0.66 on average, with a base rate of 26%. On the board the goalkeeper is now a player like any other: click him for his risk, value history and replacement list.
 #
 # ## Summary
 # - **Market history beats more statistics.** Four transfer-market features lift recall@10 from 13% to 30%; the minutes trend adds nothing.
@@ -263,3 +285,4 @@ savefig('p5b_formations')
 # - **Two inputs drift, for a known reason.** Transfer-history counts grow every season; the ranking still works.
 # - **Departure risk is a weak but real signal.** AUC around 0.60; shown as a shade, not a prediction.
 # - **The board shows real formations.** Ten positions with sides, a 4-3-3 / 4-2-3-1 / 4-4-2 chosen per club, and each club's actual goalkeeper.
+# - **Keepers have their own model.** 33% of keeper signings in its top 10 (random 8.5%); the goalkeeper is selectable on the board.
