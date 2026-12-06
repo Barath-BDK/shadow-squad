@@ -126,7 +126,7 @@ def add_keeper(d, club_id, t, live):
     cands = []
     for c, a_ in zip(top.itertuples(), age(top['player_id'].to_numpy())):
         x = {'id': int(c.player_id), 'name': K.pl['name'].get(c.player_id), 'club': K.club_name.get(c.club_id, ''), 'league': KP.LEAGUES.get(c.league, ''), 'pos': 'GK', 'age': num(a_), 'value': num(c.value, 0),
-             'rank': int(c.rank), 'lo': int(c.lo), 'hi': int(c.hi), 'why': c.why, 'minutes': num(c.minutes, 0), 'composite': None, 'z': [], 'spark': K.spark(c.player_id)}
+             'rank': int(c.rank), 'lo': int(c.lo), 'hi': int(c.hi), 'why': re.sub(r'age \d+', f'age {int(a_ + 0.5)}', c.why) if np.isfinite(a_) else c.why, 'minutes': num(c.minutes, 0), 'composite': None, 'z': [], 'spark': K.spark(c.player_id)}
         if live: ce = K.pl['contract_expiration_date'].get(c.player_id); x['contract'] = None if pd.isna(ce) else str(ce)[:10]
         else: x['signed'] = c.player_id == new
         cands.append(x)
