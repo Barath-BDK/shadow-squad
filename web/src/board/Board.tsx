@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { loadClub, type ClubFile, type Index } from '@/lib/data'
-import { eur, POS_NAME, seasonLabel, surname } from '@/lib/format'
+import { eur, posText, seasonLabel, surname } from '@/lib/format'
 import { Pitch } from './Pitch'
 import { ShadowList } from './ShadowList'
 import { Compare } from './Compare'
@@ -72,11 +72,11 @@ export function Board({ index }: { index: Index | null }) {
                 <h3 className="font-display text-[40px] font-bold leading-none text-chalk">{file.club}</h3>
                 <span className={`rounded-sm px-2 py-0.5 font-mono text-[14px] ${live ? 'bg-signal text-pitch' : 'border border-mute/50 text-mute'}`}>{live ? 'LIVE' : `BACKTEST ${seasonLabel(season)}`}</span>
               </div>
-              <div className="overflow-hidden rounded-sm border border-line"><Pitch squad={file.squad} sel={starter.id} onPick={pick} live={live} /></div>
+              <div className="overflow-hidden rounded-sm border border-line"><Pitch file={file} sel={starter.id} onPick={pick} live={live} /></div>
               <p className="mt-2 text-[15px] leading-snug text-mute">{live ? 'Brighter circle = more likely to leave' : 'Filled circle = left that summer'}</p>
               <div id="picked" className="mt-5 rounded-sm border border-line bg-turf/70 p-4 backdrop-blur-sm">
                 <div className="text-[15px] text-signal">Selected player</div><div className="font-display text-[32px] font-bold leading-tight text-chalk">{starter.name}</div>
-                <div className="text-[16px] text-mute">{POS_NAME[starter.pos] ?? starter.pos}{starter.age != null && ` · ${Math.round(starter.age)}`} · {eur(starter.value)}</div>
+                <div className="text-[16px] text-mute">{posText(starter)}{starter.age != null && ` · ${Math.round(starter.age)}`} · {eur(starter.value)}</div>
                 {live ? <div className="mt-3 flex items-baseline gap-2"><span className="font-display text-[44px] font-bold leading-none text-signal">{Math.round((starter.risk ?? 0) * 100)}%</span><span className="text-[17px] text-chalk/85">chance he leaves</span></div>
                   : <p className="mt-3 font-display text-[26px] font-bold leading-none text-chalk">{starter.left ? 'Left that summer' : 'Stayed'}</p>}
                 {live && <Uses className="mt-3" items={['Hazard model', 'Spark Parquet lake']} />}

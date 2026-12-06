@@ -2,6 +2,9 @@
 # # End-sem 05B. The live engine, the summer-2026 test and the current shortlists
 # FBref's advanced statistics stop at 2024-25, so the full engine cannot score the present. The live engine uses only what exists for every season including 2025-26: Understat player-season statistics and Transfermarkt (clubs, minutes, values, transfers).
 # The Transfermarkt dump ends in early July 2026 and holds no 2026-27 match. "Now" in this notebook therefore means the state of that dump.
+#
+# **Contents.** 1. Feature selection · 2. Backtest against simple rules and the full engine · 3. Summer 2026, a window the model never saw · 4. Drift · 5. Current shortlists and departure risk · 6. The squads on a pitch: ten positions and real formations · Summary.
+# Every section ends with a chart and a short **What this shows**.
 
 # %%
 import sys, os, time, pickle; sys.path.insert(0, 'src')
@@ -12,11 +15,26 @@ from sklearn.metrics import roc_auc_score
 from common import *
 import engine as E, live as LV, viz
 M = {}; rng = np.random.default_rng(SEED); TEST = (2020, 2021, 2022, 2023, 2024); KS = (5, 10, 25, 50)
-def savefig(name): plt.tight_layout(); plt.savefig(f'outputs/figs/{name}.png'); plt.close()
+from IPython.display import Image, display
+def savefig(name): plt.tight_layout(); plt.savefig(f'outputs/figs/{name}.png'); plt.close(); display(Image(f'outputs/figs/{name}.png'))      # saved for the report, shown here
 t0 = time.time(); lv = LV.Live(); D = lv.D; P = lv.events(2014, 2025); build_s = time.time() - t0
 M['data'] = {'player_seasons': len(D), 'seasons': '2014-15 to 2025-26', 'match_rate_900_by_season': {int(k): float(v) for k, v in lv.match['matched_900'].items()}, 'match_rate_900_min': float(lv.match['matched_900'].min()), 'events': int(P['qid'].nunique()), 'signings': int(P['y'].sum()),
              'signings_by_window': {int(k) + 1: int(v) for k, v in lv.S.groupby('t').size().items()}, 'mean_candidates': float(P.groupby('qid').size().mean()), 'build_seconds': round(build_s, 1)}
 print(M['data'])
+
+# %%
+mr = {int(k): v for k, v in M['data']['match_rate_900_by_season'].items()}; sw = {int(k): v for k, v in M['data']['signings_by_window'].items()}
+fig, ax = plt.subplots(1, 2, figsize=(12, 3.8))
+ax[0].bar([f"{y % 100:02d}-{(y + 1) % 100:02d}" for y in mr], [100 * v for v in mr.values()], color=BLUE); ax[0].set_ylim(90, 100.8); ax[0].set_ylabel('% of 900-minute players linked')
+ax[0].set_title('Understat players linked to a Transfermarkt id'); ax[0].tick_params(axis='x', labelsize=8)
+ax[1].bar([str(y) for y in sw], list(sw.values()), color=[ORANGE if y == 2026 else GREEN for y in sw]); ax[1].set_ylabel('signings'); ax[1].tick_params(axis='x', labelsize=8)
+ax[1].set_title('Summer signings per window (orange = 2026, kept for the test)')
+for i, v in enumerate(sw.values()): ax[1].text(i, v + 3, v, ha='center', fontsize=8)
+savefig('p5b_data')
+
+
+# %% [markdown]
+# **What this shows.** The live engine works on 17,672 player-seasons from 2014-15 to 2025-26. Linking Understat players to a Transfermarkt id never drops below 95% (2014-15) and sits at 98-100% from 2015-16 on, so a player's club, market value and transfer history are almost always known. The engine learns from 1,529 club-position windows holding 1,717 signings. Each window offers about 228 candidates, so a random list of 10 would hold the real signing only about 4% of the time. The 22 signings of summer 2026 are kept apart as the final test.
 
 # %% [markdown]
 # ## 1. Which extra features earn their place?
@@ -30,6 +48,21 @@ for f in LV.EXTRA:
     sel.append({'feature': f, 'mrr_gain': float(d.mean()), 'p_gain': pg, 'recall10_before': float((cur <= 10).mean()), 'recall10_after': float((r_new <= 10).mean()), 'kept': keep})
     if keep: feats.append(f); cur = r_new
 SEL = pd.DataFrame(sel); display(SEL.round(4)); FEATS = feats; M['feature_selection'] = {'base': LV.BASE, 'tested': sel, 'final': FEATS}
+
+# %%
+fs = pd.DataFrame(M['feature_selection']['tested'])
+fig, ax = plt.subplots(figsize=(10, 3.8))
+for i, r in fs.iterrows():
+    c = GREEN if r['kept'] else GREY
+    ax.annotate('', xy=(i, 100 * r['recall10_after']), xytext=(i, 100 * r['recall10_before']), arrowprops=dict(arrowstyle='-|>', color=c, lw=2.4, mutation_scale=16))
+    ax.text(i + .1, 100 * (r['recall10_before'] + r['recall10_after']) / 2, f"{'kept' if r['kept'] else 'dropped'}\np = {r['p_gain']:.2f}", fontsize=8.5, color=c, va='center')
+ax.set_xticks(range(len(fs)), fs['feature']); ax.set_xlim(-.4, len(fs) - .3); ax.set_ylim(10, 33); ax.set_ylabel('signings in the top 10 (%)')
+ax.set_title('Each candidate feature added in turn: recall@10 before → after (walk-forward, 2020-21 to 2024-25)')
+savefig('p5b_features')
+
+
+# %% [markdown]
+# **What this shows.** Recall@10 (the real signing appears in the top 10) climbs from 12.7% with the base features to 30.3% once four market-history features are added. The biggest step is `hist_league` (18.3% to 25.6%): clubs keep buying from the leagues they already buy from. `same_league` adds another 4.7 points. The minutes trend changes nothing (bootstrap probability of a gain 0.06) and is dropped. Who a club already deals with predicts its next signing better than one more playing statistic.
 
 # %% [markdown]
 # ## 2. Backtest of the live engine, next to the full FBref engine
@@ -54,6 +87,23 @@ h24 = Tb[Tb['t'] == 2024]; T24, _ = table(h24, BT[BT['t'] == 2024]); q24 = [q fo
 M['backtest'] = {'test_queries': int(Tb['qid'].nunique()), 'table': TB.round(4).to_dict('records'), 'vs_full_engine': cmp_, 'holdout_2024': {'queries': int(h24['qid'].nunique()), 'table': T24.round(4).to_dict('records'), 'full_engine_recall@10_common': float((rf[q24] <= 10).mean()), 'live_recall@10_common': float((rl[q24] <= 10).mean()), 'common': len(q24)}}
 print(cmp_)
 
+# %%
+tb = pd.DataFrame(M['backtest']['table']); vf = M['backtest']['vs_full_engine']
+SHORT = {'Random order': 'Random list', 'Highest market value': 'Highest market value', 'Best performer (composite)': 'Best performer', "Value fit (closest in value to the club's player)": 'Closest in value', "Profile similarity to the club's player": 'Plays most alike', 'Live engine': 'Live engine'}
+fig, ax = plt.subplots(1, 2, figsize=(12.5, 4), gridspec_kw={'width_ratios': [1.7, 1]}); y = np.arange(len(tb))
+ax[0].barh(y + .2, 100 * tb['recall@10'], .4, color=[ORANGE if m == 'Live engine' else '#f2b79f' for m in tb['method']], label='in the top 10')
+ax[0].barh(y - .2, 100 * tb['recall@25'], .4, color=[BLUE if m == 'Live engine' else '#a9c8ee' for m in tb['method']], label='in the top 25')
+for i, r in tb.iterrows(): ax[0].text(100 * r['recall@10'] + .8, i + .2, f"{r['recall@10']:.0%}", va='center', fontsize=8); ax[0].text(100 * r['recall@25'] + .8, i - .2, f"{r['recall@25']:.0%}", va='center', fontsize=8)
+ax[0].set_yticks(y, [SHORT[m] for m in tb['method']]); ax[0].set_xlabel('% of the real signings found'); ax[0].legend(loc='lower right', fontsize=8)
+ax[0].set_title(f"{M['backtest']['test_queries']} unseen windows, 2020-21 to 2024-25")
+k = np.arange(2); ax[1].bar(k - .2, [100 * vf['full_recall@10'], 100 * vf['full_recall@25']], .4, color=GREY, label='full FBref engine'); ax[1].bar(k + .2, [100 * vf['live_recall@10'], 100 * vf['live_recall@25']], .4, color=ORANGE, label='live engine')
+for x_, v in zip(list(k - .2) + list(k + .2), [vf['full_recall@10'], vf['full_recall@25'], vf['live_recall@10'], vf['live_recall@25']]): ax[1].text(x_, 100 * v + 1, f'{v:.0%}', ha='center', fontsize=8.5)
+ax[1].set_xticks(k, ['top 10', 'top 25']); ax[1].set_ylabel('% of signings found'); ax[1].legend(fontsize=8); ax[1].set_title(f"Same {vf['common_queries']} windows, both engines")
+savefig('p5b_backtest')
+
+# %% [markdown]
+# **What this shows.** Over 835 unseen windows (2020-21 to 2024-25) the live engine puts the real signing in its top 10 30% of the time and in its top 25 48% of the time. The best simple rule, picking the player closest in market value, manages 8% and 22%, and a random list 5% and 12%. The engine's median rank for the real signing is 28 of about 228. On the 821 windows both engines can score it also beats the full FBref engine (30% against 14% in the top 10, permutation p < 0.001) even though FBref has far richer statistics: the transfer-market features matter more than detailed numbers. The 2024-25 window alone gives 31%, so the result does not lean on older seasons.
+
 # %% [markdown]
 # ## 3. Summer 2026: a window the model never saw
 # Everything is frozen at 31 May 2026: statistics from 2025-26, market values dated before 1 June 2026, and a ranker trained on the windows up to summer 2025. Every club-position that made a signing is scored, and the list is compared with the signings recorded in the dump (dated 30 June and 1 July 2026: the deals agreed early in the window).
@@ -71,10 +121,24 @@ M['summer_2026'] = {'frozen_at': '2026-05-31', 'signings': len(ev26), 'queries':
 print({k: v for k, v in M['summer_2026'].items() if k not in ('table', 'events')})
 
 # %% [markdown]
+# **What this shows.** Summer 2026 is the honest test: data frozen on 31 May, nothing tuned afterwards. 8 of the 22 early signings (36%) were in the engine's top 10 and 12 (55%) in its top 25; ranking by market value put none in the top 10. With only 22 signings the intervals are wide, but the hit rate matches the backtest (30% and 48%). The chart for this window is drawn in the last cell of section 5.
+
+# %% [markdown]
 # ## 4. Drift: do the 2025-26 inputs look like the training data?
 
 # %%
 tr_ = P[P['t'] <= 2024]; ps = {f: LV.psi(tr_[f].to_numpy(float), T26[f].to_numpy(float)) for f in FEATS}; M['psi'] = {'by_feature': ps, 'flagged_over_0.2': [f for f, v in ps.items() if v > 0.2], 'max': max(ps.values())}; print({k: round(v, 3) for k, v in ps.items()})
+
+# %%
+ps = pd.Series(M['psi']['by_feature']).sort_values()
+fig, ax = plt.subplots(figsize=(9, 4)); ax.barh(ps.index, ps.values, color=[ORANGE if v > .2 else (AMBER if v > .1 else GREEN) for v in ps])
+ax.axvline(.1, ls='--', color=GREY, lw=1); ax.axvline(.2, ls='--', color=ORANGE, lw=1); ax.text(.105, .2, 'some shift', fontsize=8, color=GREY); ax.text(.205, .2, 'large shift', fontsize=8, color=ORANGE)
+for i, v in enumerate(ps): ax.text(v + .01, i, f'{v:.2f}', va='center', fontsize=8)
+ax.set_xlabel('population stability index, 2025-26 inputs vs the training seasons'); ax.set_title('How far each input has drifted')
+savefig('p5b_drift')
+
+# %% [markdown]
+# **What this shows.** Ten of the twelve inputs barely move (PSI under 0.1). Two move a lot: `seller_sales` (1.06) and `hist_league` (0.49). Both are counts of past transfers, and that history grows every summer, so the 2025-26 values are larger than in the early training seasons. This is expected growth, not a broken data feed, and the summer-2026 result shows the ranking still works. A production version would divide these counts by the number of seasons observed.
 
 # %% [markdown]
 # ## 5. Current shortlists
@@ -110,6 +174,21 @@ M['shortlists'] = {'elite_clubs': int(NOW['club_id'].nunique()), 'starters': len
 print({k: v for k, v in M['shortlists'].items() if k != 'top_risk'})
 
 # %%
+sq_ = pd.read_parquet('lake/live_squads.parquet'); au = {int(k): v for k, v in M['shortlists']['risk_auc_by_season'].items()}
+fig, ax = plt.subplots(1, 2, figsize=(12, 3.8))
+ax[0].hist(100 * sq_['risk'], bins=np.arange(0, 90, 5), color=BLUE, edgecolor='white'); ax[0].axvline(100 * M['shortlists']['base_rate_gone'], color=ORANGE, ls='--')
+ax[0].text(100 * M['shortlists']['base_rate_gone'] + 1, ax[0].get_ylim()[1] * .9, f"past base rate {M['shortlists']['base_rate_gone']:.0%}", color=ORANGE, fontsize=8.5)
+ax[0].set_xlabel('estimated chance the starter is gone next season (%)'); ax[0].set_ylabel('starters'); ax[0].set_title(f"Departure risk of the {len(sq_)} starters at {M['shortlists']['elite_clubs']} elite clubs")
+ax[1].plot(list(au), list(au.values()), 'o-', color=ORANGE, lw=2); ax[1].axhline(.5, color=GREY, ls='--', lw=1); ax[1].text(min(au), .505, 'chance', color=GREY, fontsize=8)
+for y_, v in au.items(): ax[1].text(y_, v + .008, f'{v:.2f}', ha='center', fontsize=8.5)
+ax[1].set_ylim(.45, .7); ax[1].set_xticks(list(au), [f"{y_}-{(y_ + 1) % 100:02d}" for y_ in au]); ax[1].set_ylabel('AUC'); ax[1].set_title('Risk model on each unseen season')
+savefig('p5b_risk')
+print('share of starters by risk band:', pd.cut(sq_['risk'], [0, .1, .2, .35, .5, 1]).value_counts(normalize=True).sort_index().round(3).to_dict())
+
+# %% [markdown]
+# **What this shows.** Most starters at the 32 elite clubs sit between 10% and 35% (91% of them); only 9 of 368 are above 50%, mostly players over 33 (Griezmann, Acerbi, Lewandowski, Dybala) or without a contract beyond 2026. The orange line is the past base rate: 22% of elite starters are gone a season later. The risk model ranks leavers above stayers with an AUC between 0.57 and 0.62 in every unseen season (mean 0.60). That is better than chance but far from certain, which is why the board shows risk as a shade on the pitch, not a verdict.
+
+# %%
 LABS = {'Random order': ('Random', GREY), 'Highest market value': ('Market value', BLUE), 'Best performer (composite)': ('Best performer', GREEN), "Value fit (closest in value to the club's player)": ('Value fit', AMBER), "Profile similarity to the club's player": ('Profile similarity', PINK), 'Live engine': ('Live engine', ORANGE)}
 fig, ax = plt.subplots(1, 2, figsize=(11.5, 4.2), gridspec_kw={'width_ratios': [1, 1.25]}); Sx = S26.set_index('method')
 for mth, (lb, col) in LABS.items():
@@ -121,3 +200,66 @@ ax[1].text(e_['rank'].iloc[-1] * 1.25, yy[-1] + .55, 'engine rank, with its inte
 ids = set(D['player_id']) | set(pd.read_parquet('lake/features', columns=['player_id'])['player_id']); vh = lv.V[lv.V['player_id'].isin(ids) & (lv.V['date'] >= '2016-01-01')].copy(); vh['q'] = vh['date'].dt.to_period('Q')
 vh.sort_values('date').drop_duplicates(['player_id', 'q'], keep='last')[['player_id', 'date', 'value']].to_parquet('lake/value_history.parquet', index=False)      # one valuation per quarter, for the dashboard sparkline
 _ = put_metrics('live', M)
+
+# %% [markdown]
+# **What this shows.** Left: at every list length the live engine (thick orange) finds more of the summer-2026 signings than any simple rule. Right: for most signings the engine's rank (orange, with the range across its ten models) sits far to the left of the market-value rank (blue). Königsdörffer was 1st of 195 candidates for Mainz and Reitz 2nd of 220 for Leipzig. The misses are star moves across leagues (Gordon to Barcelona, 36th; Jacquet to Liverpool, 86th) and free transfers of veterans (Robertson, Trippier), which the history features do not expect.
+
+# %% [markdown]
+# ## 6. The squads on a pitch: ten positions and real formations
+# The engine compares players inside seven fine positions (CB, FB, DM, CM, AM, W, ST). They merge left and right and leave out goalkeepers, so a pitch drawn from them has two "full-backs" with no side and no keeper. For the board every player is mapped to one of ten positions, **GK, LB, CB, RB, CDM, CM, CAM, LW, ST, RW**, using Transfermarkt's own position label, which carries the side. The original label is kept as an alternative position where it says more (Right Midfield, Second Striker). The engine itself is unchanged; this is display only (`src/formation.py`).
+#
+# | Transfermarkt label | Map position |
+# |---|---|
+# | Goalkeeper | GK |
+# | Left-Back / Centre-Back / Right-Back | LB / CB / RB |
+# | Defensive / Central / Attacking Midfield | CDM / CM / CAM |
+# | Left Winger, Left Midfield | LW |
+# | Right Winger, Right Midfield | RW |
+# | Centre-Forward, Second Striker | ST |
+
+# %%
+import formation as FM
+tm = FM.TM(); SQ = pd.read_parquet('lake/live_squads.parquet')
+SQ['pos10'] = [tm.pos10(p, f) for p, f in zip(SQ['player_id'], SQ['fine_pos'])]; SQ['tm_label'] = SQ['player_id'].map(tm.detail)
+display(pd.crosstab(SQ['fine_pos'], SQ['pos10']).reindex(columns=[p for p in FM.POS10_NAME if p != 'GK'], fill_value=0).rename_axis(index='engine (7)', columns='map (10)'))
+alt = SQ['tm_label'].isin(['Left Midfield', 'Right Midfield', 'Second Striker'])
+print(f"Transfermarkt label found for {SQ['tm_label'].notna().mean():.1%} of the {len(SQ)} starters; kept as an alternative position for {alt.sum()}:", SQ.loc[alt, 'tm_label'].value_counts().to_dict())
+
+# %% [markdown]
+# **What this shows.** The ten positions refine the engine's seven and never contradict them: every FB becomes an LB (33) or an RB (28), every W an LW (26) or an RW (29), and the other five map one to one. Every starter has a Transfermarkt label. Eight carry an alternative position, four second strikers and four right midfielders, which the board shows next to the main one.
+
+# %% [markdown]
+# ### Picking a formation
+# Each club gets the formation its squad fills best. The candidates are 4-3-3, 4-2-3-1 and 4-4-2. Placing a player in a slot costs his misfit for that slot (0 in his own position, small for a near one such as CM in a CDM slot, high for an attacker in defence) plus a small cost for playing fewer minutes than the club's most-used player. The Hungarian algorithm (`scipy.optimize.linear_sum_assignment`) then finds the cheapest assignment. A slot no regular fits stays open instead of being filled by someone absurd. The goalkeeper is the club's keeper with the most minutes in 2025-26, from the Transfermarkt appearances file.
+
+# %%
+rows, ups = [], {}
+for club, g in SQ.groupby('club'):
+    g = g.sort_values('minutes', ascending=False); form, slot, open_ = FM.line_up(g['pos10'].tolist(), g['minutes'].tolist()); S = FM.FORMATIONS[form]; gk = tm.keeper(g['club_id'].iat[0], 2025)
+    ups[club] = (form, gk, [{'name': r.name, 'pos': S[k][0] if k >= 0 else r.pos10, 'xy': (S[k][1], S[k][2]) if k >= 0 else None, 'risk': r.risk} for r, k in zip(g.itertuples(), slot)], [S[k] for k in open_])
+    rows.append({'club': club, 'formation': form, 'goalkeeper': gk['name'] if gk else None, 'gk minutes': gk['minutes'] if gk else None, 'starters': len(g), 'bench': int((slot < 0).sum()),
+                 'out of position': int(sum(k >= 0 and S[k][0] != p for k, p in zip(slot, g['pos10']))), 'open slots': ', '.join(S[k][0] for k in open_)})
+LU = pd.DataFrame(rows); display(LU)
+print('formations:', LU['formation'].value_counts().to_dict(), '| keepers found:', int(LU['goalkeeper'].notna().sum()), 'of', len(LU), '| clubs with an open slot:', int((LU['open slots'] != '').sum()),
+      '| players out of position:', int(LU['out of position'].sum()), 'of', int((LU['starters'] - LU['bench']).sum()))
+
+# %% [markdown]
+# **What this shows.** All 32 clubs get their real first-choice keeper (Raya, Alisson, Courtois, Neuer, Sommer and so on). 25 of 32 clubs line up in a 4-3-3, 4 in a 4-2-3-1 and 3 in a 4-4-2. 53 of the 315 placed starters play a slot other than their own label, and every one is a neighbouring role: 18 inside midfield (mostly an attacking midfielder in a CM slot), 21 across the front three (an attacking midfielder or a striker on a wing) and 14 in defence (mostly a centre-back covering right-back). Five clubs keep an open slot, because none of their regulars (1,350+ league minutes) plays there: Liverpool, for example, had no regular right-back.
+
+# %%
+SHOW = ['Arsenal FC', 'Liverpool FC', 'Real Madrid', 'FC Barcelona', 'Bayern Munich', 'Inter Milan']
+fig, axs = plt.subplots(2, 3, figsize=(13.5, 11))
+for ax, c in zip(axs.flat, SHOW): form, gk, pl_, op = ups[c]; FM.draw(ax, pl_, form, gk, c, open_=op)
+fig.suptitle('Live squads on the pitch (fuller circle = more likely to leave; dashed = no regular for that slot)', fontsize=11)
+savefig('p5b_formations')
+
+# %% [markdown]
+# **What this shows.** Six of the live squads drawn the way the board draws them. Each circle carries only its map position, so the shape reads at a glance; the fuller the circle, the more likely the player is to leave next summer. Players beyond the eleven are listed as the bench. Clicking any of them on the board opens his shadow list.
+#
+# ## Summary
+# - **Market history beats more statistics.** Four transfer-market features lift recall@10 from 13% to 30%; the minutes trend adds nothing.
+# - **The live engine is strong on unseen data.** 30% of real signings in its top 10 over 835 windows, against 8% for the best simple rule, and better than the full FBref engine on the same windows.
+# - **It held up on a truly new window.** Summer 2026: 8 of 22 signings in the top 10, none for market value.
+# - **Two inputs drift, for a known reason.** Transfer-history counts grow every season; the ranking still works.
+# - **Departure risk is a weak but real signal.** AUC around 0.60; shown as a shade, not a prediction.
+# - **The board shows real formations.** Ten positions with sides, a 4-3-3 / 4-2-3-1 / 4-4-2 chosen per club, and each club's actual goalkeeper.

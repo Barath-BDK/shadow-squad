@@ -1,5 +1,5 @@
 """Precompute everything the website shows into static JSON (web/public/data). The site is then plain files: no Python at request time.
-Run: .venv/Scripts/python tools/export_web.py   (about 15 minutes; backtest lists for every elite club, 2020-2024, every starter)"""
+Run: .venv/Scripts/python tools/export_web.py   (--formation-only re-does just the positions and line-ups; full run about 15 minutes; backtest lists for every elite club, 2020-2024, every starter)"""
 import sys, os, json, re, time, unicodedata; sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 import numpy as np, pandas as pd
 import engine as E, viz
@@ -82,6 +82,29 @@ def export_metrics():
                                  'portfolio': M['phase4b']['A']['portfolios'], 'translation': {**M['phase4']['translation']['mean_scaled_mae'], 'movers': M['phase4']['translation']['movers']}})
 
 
+def export_formation():
+    """Ten positions (with the side), a formation and the club's goalkeeper, written into every club file in place (seconds, not minutes)."""
+    import glob, formation as FM
+    tm = FM.TM(); cid = {}
+    for c, i in pd.read_parquet(E.L('live_squads.parquet')).groupby('club')['club_id'].first().items(): cid[(slug(c), 'live')] = int(i)
+    for r in pd.read_parquet(E.L('features'), columns=['squad', 'yr', 'club_id']).drop_duplicates(['squad', 'yr']).itertuples(): cid[(slug(r.squad), int(r.yr))] = int(r.club_id)
+    files = [(f, 'live', 2025) for f in glob.glob(f'{OUT}/live/*.json')] + [(f, int(os.path.basename(os.path.dirname(f))), int(os.path.basename(os.path.dirname(f)))) for f in glob.glob(f'{OUT}/backtest/*/*.json')]
+    seen = {}
+    for f, key, season in files:
+        d = json.load(open(f, encoding='utf-8')); sq = d['squad']
+        for s in sq: s['pos'] = tm.pos10(s['id'], s['pos'])
+        form, slot, empty = FM.line_up([s['pos'] for s in sq], [s['minutes'] or 0 for s in sq]); slots = FM.FORMATIONS[form]
+        for s, k in zip(sq, slot):      # pos = his own position, role = the one of the ten he fills on the map, detail = Transfermarkt's own label
+            s['xy'] = [slots[k][1], slots[k][2]] if k >= 0 else None; s['role'] = slots[k][0] if k >= 0 else None; s['detail'] = tm.detail(s['id'])
+        for L_ in d['lists'].values():
+            for c in (L_ if isinstance(L_, list) else L_['cands']): c['pos'] = tm.pos10(c['id'], c['pos'])
+        c_id = cid.get((slug(d['club']), key)); d['formation'] = form; d['open'] = [[slots[k][0], slots[k][1], slots[k][2]] for k in empty]; d['gk'] = tm.keeper(c_id, season) if c_id else None
+        dump(f, d); seen[form] = seen.get(form, 0) + 1
+    print('formations', seen, '| clubs without a keeper:', sum(1 for f, _, _ in files if json.load(open(f, encoding='utf-8'))['gk'] is None))
+
+
 if __name__ == '__main__':
-    if '--metrics-only' not in sys.argv: export_lists()
-    export_metrics()
+    if '--formation-only' not in sys.argv:
+        if '--metrics-only' not in sys.argv: export_lists()
+        export_metrics()
+    if '--metrics-only' not in sys.argv: export_formation()

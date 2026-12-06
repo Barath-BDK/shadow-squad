@@ -12,9 +12,11 @@ export type Real = { id: number; name: string; from: string; fee: number | null;
 export type Starter = {
   id: number; name: string; pos: string; age: number | null; minutes: number | null; value: number | null
   risk: number | null; left?: boolean; contract?: string | null; composite: number | null; z?: (number | null)[]; spark: [number, number][] | null
+  xy?: [number, number] | null; role?: string | null; detail?: string | null // spot on the map, the one of ten positions he fills there, Transfermarkt's own label
 }
 export type List = { cands: Cand[]; real: Real[]; z: (number | null)[] }
-export type ClubFile = { mode: 'live' | 'backtest'; club: string; league: string; season?: number; zlabels: string[]; squad: Starter[]; lists: Record<string, List>; model?: string }
+export type ClubFile = { mode: 'live' | 'backtest'; club: string; league: string; season?: number; zlabels: string[]; squad: Starter[]; lists: Record<string, List>; model?: string
+  formation?: string; gk?: { id: number; name: string; minutes: number } | null; open?: [string, number, number][] }
 
 const cache = new Map<string, Promise<unknown>>()
 function get<T>(url: string): Promise<T> {
