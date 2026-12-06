@@ -76,7 +76,7 @@ S += table([['Source', 'What it gives', 'Size'],
 S += [P('<b>Pipeline.</b> Raw files are cleaned with PySpark into a parquet lake. A <i>window</i> is one club, one position, one summer; its candidate pool is every player of that position in the five leagues (about 228). The label is the player the club actually signed. All evaluation is <b>walk-forward</b>: the engine is trained on seasons before the test season only.')]
 S += bullets(['<b>Inference.</b> Only 24% of all signings come from inside our candidate pool; the rest are from outside the five leagues or below 900 minutes. The engine is therefore judged on what it can see, and recall is reported per window, not per signing.',
               '1,529 club-position windows hold 1,717 signings; a random list of 10 would contain the signing about 4% of the time. That is the floor every method is measured against.'])
-S += fig('outputs/figs/p5b_data.png', 'Link rate per season (left) and signings per summer window; 2026 (orange) is kept apart as the final test.', 0.95)
+S += fig('outputs/figs/p5b_data.png', 'Link rate per season (left) and signings per summer window; 2026 (orange) is kept apart as the final test.', 0.8)
 
 # ---------------- 3 ----------------
 S += section('3', 'Course methods and what each taught us', 'PHASES 3 TO 7')
@@ -149,7 +149,7 @@ S += fig(SH('board_outfield'), 'An outfield starter (Arsenal). Each candidate sh
 S += fig(SH('backtest_hit'), 'Backtest mode (Manchester City, 2024). The engine ranked Aït-Nouri, the player City actually signed to replace Rico Lewis, first; the site marks real signings as SIGNED.', 1.0, border=True)
 S += pair(SH('compare'), SH('rebuild'), 'Compare view (left): the starter against a candidate on the playing profile and value history. Budget rebuild (right): the genetic algorithm picks replacements for several starters under one budget.')
 S += pair(SH('results'), SH('pipeline'), 'Results page (left) with the backtest and live-test charts; pipeline page (right) explaining each stage from raw data to the ranker.')
-S += pair(SH('topics'), SH('mobile'), 'Course topics page (left), one card per method with its result; the board on a phone (right).', ratio=(0.68, 0.32))
+S += fig(SH('topics'), 'Course topics page: every syllabus technique we used, grouped by topic, each with its measured result.', 0.9, border=True)
 
 # ---------------- 8 ----------------
 S += section('8', 'Limitations', 'HONEST')
